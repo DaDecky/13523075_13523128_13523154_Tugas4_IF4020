@@ -3,7 +3,9 @@ name = "if4020-fhe-store"
 version = "0.1.0"
 description = "IF4020 Tugas 4"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "tenseal==0.3.18",
+]
 
 [project.scripts]
 if4020-fhe-store = "if4020_fhe_store:main"

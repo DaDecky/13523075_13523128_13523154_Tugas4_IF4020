@@ -23,6 +23,6 @@ class CKKSParameters:
 
 PROFILES = {
     "balanced": CKKSParameters(),
-    "compact": CKKSParameters("compact", 4096, (60, 40, 40, 60), 2**40),
+    "compact": CKKSParameters("compact", 8192, (60, 38, 38, 60), 2**38),
 }
 

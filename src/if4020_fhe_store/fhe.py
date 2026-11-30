@@ -17,9 +17,13 @@ class FHEError(ValueError):
 @dataclass(frozen=True)
 class PublicArtifacts:
     parameter_profile: str
-    public_key: str
-    relin_key: str
-    context: str
+    public_key: str = ""
+    relin_key: str = ""
+    context: str = ""
+
+    @property
+    def key_reference(self) -> str:
+        return self.public_key or self.context
 
 
 @dataclass(frozen=True)
@@ -113,6 +117,11 @@ class CKKSAdapter:
     def serialize(self, ciphertext: Ciphertext) -> str:
         return ciphertext.to_base64()
 
-    def deserialize(self, encoded: str) -> Ciphertext:
-        return Ciphertext.from_base64(encoded)
+    def deserialize(self, encoded: str, public_key: str | None = None, *, size: int = 1) -> Ciphertext:
+        ciphertext = Ciphertext.from_base64(encoded)
+        if public_key is not None and ciphertext.key_id != self._key_id(public_key):
+            raise FHEError("ciphertext key mismatch")
+        if size != 1:
+            raise FHEError("the simulation only supports scalar ciphertexts")
+        return ciphertext
 

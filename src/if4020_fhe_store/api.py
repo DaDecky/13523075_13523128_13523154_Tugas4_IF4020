@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from .fhe import PublicArtifacts
+from .catalog import DISCOUNTS, PRODUCTS
+from .fhe import CKKSAdapter, PublicArtifacts
 from .service import StoreService
 
 
@@ -21,29 +23,51 @@ def create_handler(service: StoreService):
 
         def do_POST(self) -> None:
             try:
-                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 8 * 1024 * 1024:
+                    raise ValueError("invalid request body size")
+                body = json.loads(self.rfile.read(size))
+                if not isinstance(body, dict):
+                    raise ValueError("expected a JSON object")
                 user_id = body["user_id"]
+                if not isinstance(user_id, str) or not user_id.strip():
+                    raise ValueError("user_id is required")
                 if self.path == "/activate":
-                    result = service.activate(user_id, PublicArtifacts(**body["artifacts"]))
-                elif self.path == "/topup":
-                    result = {"balance": service.topup(user_id, body["amount_ciphertext"])}
-                elif self.path == "/transact":
-                    result = service.transact(
-                        user_id,
-                        body["price_ciphertext"],
-                        body["quantity_ciphertext"],
-                        body.get("metadata_ciphertext", ""),
+                    initial_balance = (
+                        body.get("initial_balance") if isinstance(service.fhe, CKKSAdapter) else body["initial_balance"]
                     )
+                    if "initial_balance" in body and not isinstance(initial_balance, str):
+                        raise ValueError("initial_balance must be a Base64 string")
+                    result = service.activate(user_id, PublicArtifacts(**body["artifacts"]), initial_balance)
+                elif self.path == "/topup":
+                    result = {"user_id": user_id, "balance": service.topup(user_id, body["amount_ciphertext"])}
+                elif self.path == "/transact":
+                    if isinstance(service.fhe, CKKSAdapter) and "price_ciphertext" in body:
+                        result = service.transact(
+                            user_id, body["price_ciphertext"], body["quantity_ciphertext"],
+                            body.get("metadata_ciphertext", ""),
+                        )
+                    else:
+                        result = service.purchase(
+                            user_id, body["product_id"], body["discount_id"],
+                            body["quantity_ciphertext"], body["metadata_ciphertext"],
+                        )
                 else:
                     self._json(404, {"error": "unknown endpoint"})
                     return
                 self._json(200, result)
-            except (KeyError, ValueError) as exc:
+            except (KeyError, TypeError, ValueError) as exc:
                 self._json(400, {"error": str(exc)})
 
         def do_GET(self) -> None:
             try:
                 parsed = urlparse(self.path)
+                if parsed.path == "/catalog":
+                    self._json(200, {
+                        "products": {key: asdict(product) for key, product in PRODUCTS.items()},
+                        "discounts": {key: asdict(discount) for key, discount in DISCOUNTS.items()},
+                    })
+                    return
                 if parsed.path not in {"/balance", "/transactions"}:
                     self._json(404, {"error": "unknown endpoint"})
                     return
@@ -51,7 +75,7 @@ def create_handler(service: StoreService):
                 if not user_id:
                     raise ValueError("user_id query parameter is required")
                 if parsed.path == "/balance":
-                    result = {"balance": service.check_balance(user_id)}
+                    result = {"user_id": user_id, "balance": service.check_balance(user_id)}
                 else:
                     result = {"transactions": service.get_transactions(user_id)}
                 self._json(200, result)

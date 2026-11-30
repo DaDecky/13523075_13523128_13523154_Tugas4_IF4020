@@ -20,3 +20,5 @@ htmlcov/
 # Default runtime database and SQLite journal files
 /store.sqlite3
 /store.sqlite3-*
+/store-ckks.sqlite3
+/store-ckks.sqlite3-*

@@ -30,15 +30,19 @@ class Store:
         with self.connect() as db:
             db.execute("INSERT INTO accounts(user_id, artifacts, balance) VALUES (?, ?, ?)", (user_id, json.dumps(artifacts), balance))
 
-    def account(self, user_id: str) -> sqlite3.Row | None:
+    def account(self, user_id: str, connection: sqlite3.Connection | None = None) -> sqlite3.Row | None:
+        if connection is not None:
+            return connection.execute("SELECT * FROM accounts WHERE user_id=?", (user_id,)).fetchone()
         with self.connect() as db:
-            return db.execute("SELECT * FROM accounts WHERE user_id=?", (user_id,)).fetchone()
+            return self.account(user_id, db)
 
-    def update_transaction(self, user_id: str, balance: str, metadata: dict) -> int:
-        with self.connect() as db:
-            db.execute("UPDATE accounts SET balance=? WHERE user_id=?", (balance, user_id))
-            cur = db.execute("INSERT INTO transactions(user_id, metadata, balance) VALUES (?, ?, ?)", (user_id, json.dumps(metadata), balance))
-            return int(cur.lastrowid)
+    def update_transaction(self, connection: sqlite3.Connection, user_id: str, balance: str, metadata: dict) -> int:
+        connection.execute("UPDATE accounts SET balance=? WHERE user_id=?", (balance, user_id))
+        cur = connection.execute(
+            "INSERT INTO transactions(user_id, metadata, balance) VALUES (?, ?, ?)",
+            (user_id, json.dumps(metadata), balance),
+        )
+        return int(cur.lastrowid)
 
     def history(self, user_id: str) -> list[dict]:
         with self.connect() as db:

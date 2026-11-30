@@ -1,31 +1,57 @@
 # IF4020 FHE Store
 
-The implementation exposes a client/server seam for the five required operations.
+Toko daring dengan antarmuka web lokal dan server REST terpisah. Klien menangani kunci, enkripsi, dan dekripsi. Server menyimpan saldo dan transaksi terenkripsi di SQLite serta menghitung tagihan pada ciphertext CKKS.
 
-- StoreService.activate validates public artifacts and stores an encrypted zero balance.
-- StoreService.check_balance returns ciphertext for client-side decryption.
-- StoreService.topup adds an encrypted amount without receiving plaintext.
-- StoreService.transact computes price times quantity through two ciphertext multiplications, records relinearization and rescaling, then updates balance and history in one SQLite transaction.
-- StoreService.get_transactions returns ciphertext-only history.
+## Menjalankan secara lokal
 
-The HTTP adapter in if4020_fhe_store.api serves POST /activate, POST /topup, POST /transact, GET /balance?user_id=..., and GET /transactions?user_id=....
+Gunakan Python 3.13 dan uv. Dari root repositori, jalankan masing-masing perintah di terminal berbeda.
 
-CKKSAdapter is the backend seam. The repository currently uses a deterministic local adapter so the project remains runnable on Python 3.13 without native FHE wheels. It preserves the public API, ciphertext serialization, key identifiers, level, scale, and operation markers. A TenSEAL backend can implement the same adapter methods once the target deployment pins a compatible wheel. Secret keys are never accepted by service or HTTP methods and are absent from SQLite.
+```sh
+uv run --locked if4020-fhe-store
+uv run --locked if4020-fhe-client
+```
 
-The deterministic adapter is a development seam, not a confidentiality boundary. Its Base64 payload contains the simulated numeric value so unit tests can run without a native CKKS wheel. Before submission or production use, replace it with a real CKKS backend such as TenSEAL and keep this fallback limited to local verification.
+Buka GUI di http://127.0.0.1:8080. Masukkan ID akun baru, pilih profil CKKS, lalu aktifkan akun. Setelah itu, gunakan tombol cek saldo, topup, pembelian, dan muat riwayat. GUI menampilkan hasil dekripsi dan potongan Base64 dari ciphertext terkait.
 
-## Repository layout
+Server menyediakan API di `127.0.0.1:8000` dan menggunakan `store-ckks.sqlite3` secara default. Gunakan `if4020-fhe-store --database PATH` untuk memilih basis data. Klien menyediakan opsi `--server URL`, `--port PORT`, dan `--key-dir PATH`.
 
-- `src/if4020_fhe_store/` contains the installable package. The HTTP handler and store operations live in `api.py` and `service.py`. The SQLite schema and initialization live in `storage.py`. Parameter profiles and the simulated arithmetic live in `config.py` and `fhe.py`.
-- `tests/` contains the store and HTTP tests. [Recorded simulation results](tests/results/simulation.txt) accompany the tests.
-- `pyproject.toml`, `uv.lock` and `.python-version` configure the build, dependencies and interpreter.
+## Kunci dan profil CKKS
 
-From the repository root, run the checks with Python 3.13 and uv:
+GUI menyimpan kunci akun di `~/.local/share/if4020-fhe-store/keys/`. Untuk melanjutkan setelah kedua proses dimulai ulang, masukkan ID akun yang sama dan klik **Cek saldo**. Untuk memindahkan kunci, gunakan **Ekspor kunci** dan **Impor kunci** dengan ID akun yang sama. Jika ada kunci lokal yang berbeda, impor hanya dapat menggantinya setelah klien membuka saldo akun di server dengan kunci impor.
 
-```shell
+Berkas `if4020-keys.json` memakai format versi 1. Isinya mencakup ID akun, profil, konteks publik dan evaluasi, serta konteks privat dalam format serialisasi TenSEAL. Simpan berkas ekspor di perangkat klien karena memuat secret key. Server hanya menerima konteks publik gabungan yang memuat parameter, public key, dan relinearization key.
+
+Kedua profil menggunakan pemeriksaan parameter dan NTT bawaan Microsoft SEAL melalui TenSEAL 0.3.18. [Dokumentasi TenSEAL](https://github.com/OpenMined/TenSEAL).
+
+| Profil | Derajat polinomial | Bit modulus | Skala |
+| --- | ---: | --- | ---: |
+| Balanced | 8192 | 60, 40, 40, 60 | 2⁴⁰ |
+| Compact | 8192 | 60, 38, 38, 60 | 2³⁸ |
+
+Tagihan dihitung sebagai `(harga × kuantitas × (1 − diskon persentase)) − potongan tetap`. TenSEAL menjalankan relinearization dan rescaling otomatis setelah setiap perkalian. Auto modulus switching menyelaraskan level operand sebelum operasi berikutnya. Metadata memakai tiga slot berurutan untuk ID produk, kuantitas, dan ID diskon. Klien membulatkan ID ke bilangan bulat terdekat jika selisihnya paling banyak 0,01. Nilai uang hasil dekripsi bersifat aproksimasi dan GUI menampilkannya dengan dua angka desimal. Pembelian tetap diproses ketika saldo akhirnya negatif.
+
+## REST API
+
+Permintaan POST menggunakan JSON. Nilai sensitif dikirim sebagai string Base64. Ciphertext memakai fingerprint konteks 32 byte diikuti serialisasi vektor TenSEAL. Fingerprint membantu mendeteksi konteks akun yang keliru dan tidak menyediakan autentikasi ciphertext.
+
+| Metode dan rute | Masukan | Keluaran |
+| --- | --- | --- |
+| `POST /activate` | `user_id`, `artifacts` berisi `parameter_profile` dan `context`, serta `initial_balance` | `user_id`, `balance` |
+| `GET /balance?user_id=...` | ID akun | `user_id`, `balance` |
+| `POST /topup` | `user_id`, `amount_ciphertext` | `user_id`, `balance` |
+| `POST /transact` | `user_id`, `product_id`, `discount_id`, `quantity_ciphertext`, `metadata_ciphertext` | `transaction_id`, `total`, `balance` |
+| `GET /transactions?user_id=...` | ID akun | `transactions` berisi ID, saldo, dan metadata transaksi |
+| `GET /catalog` | — | `products` dan `discounts` dengan ID numerik sebagai kunci |
+
+Riwayat menyertakan `metadata` sebagai string JSON. Entri topup memuat ciphertext nominal pada `amount`. Entri pembelian memuat ciphertext pada `quantity`, `metadata`, dan `total`. Respons sukses menggunakan HTTP 200. Permintaan tidak valid dan akun yang belum diaktifkan menghasilkan HTTP 400.
+
+## Pengujian
+
+```sh
 uv run --locked python -m unittest discover -s tests -v
 uv run --locked python -m compileall -q src tests
 ```
 
-Start the simulation with `uv run --locked if4020-fhe-store`. The server listens on `127.0.0.1:8000` and creates `store.sqlite3` in the working directory.
+Tes integrasi menjalankan API dan endpoint GUI lewat HTTP dengan kedua profil. Skenarionya mencakup topup desimal, transaksi tanpa diskon dan dengan tiap jenis diskon, saldo negatif, serta pemulihan saldo dan riwayat dari kunci ekspor setelah restart.
 
+Server juga dapat dijalankan dengan `--simulate` untuk kompatibilitas dengan tes lama. Pada mode ini Base64 memuat angka asli. [Hasil tes simulasi sebelumnya](tests/results/simulation.txt).

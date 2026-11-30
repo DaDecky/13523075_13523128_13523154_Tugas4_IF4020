@@ -1,3 +1,4 @@
+import base64
 import json
 import tempfile
 import threading
@@ -36,6 +37,14 @@ def request(url, payload=None):
 
 
 class NativeClientTests(unittest.TestCase):
+    def test_previews_differ_when_serialization_headers_match(self):
+        header = bytes(160)
+        first = base64.b64encode(header + bytes([1]) * 320).decode("ascii")
+        second = base64.b64encode(header + bytes([2]) * 320).decode("ascii")
+        first_preview = StoreClient._preview(first)
+        self.assertRegex(first_preview, r"[A-Za-z0-9+/]{48}…$")
+        self.assertNotEqual(first_preview, StoreClient._preview(second))
+
     def test_large_purchases_and_later_topups_keep_their_sign(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

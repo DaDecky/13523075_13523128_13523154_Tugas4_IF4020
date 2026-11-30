@@ -233,8 +233,9 @@ class StoreClient:
 
     @staticmethod
     def _preview(encoded: str) -> str:
-        # Display ciphertext bytes past the context fingerprint and serialization header.
-        return encoded[128:176] + "…"
+        # Sample the middle of the payload, clear of the fingerprint and serialization headers.
+        start = len(encoded) // 8 * 4
+        return encoded[start:start + 48] + "…"
 
     @staticmethod
     def _positive(value: float, label: str) -> float:

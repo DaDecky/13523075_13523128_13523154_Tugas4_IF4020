@@ -1,0 +1,13 @@
+Backend: deterministic simulation
+Python: 3.13.3
+Command: uv run --locked python -m unittest discover -s tests -v
+
+test_activate_and_transact_through_http (test_api.ApiSeamTests.test_activate_and_transact_through_http) ... ok
+test_activation_and_topup_keep_secret_local (test_service.StoreServiceTests.test_activation_and_topup_keep_secret_local) ... ok
+test_persistence_and_key_mismatch (test_service.StoreServiceTests.test_persistence_and_key_mismatch) ... ok
+test_transaction_uses_two_ciphertext_multiplications (test_service.StoreServiceTests.test_transaction_uses_two_ciphertext_multiplications) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.655s
+
+OK

@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlparse
 
 from .catalog import DISCOUNTS, PRODUCTS
 from .fhe import CKKSAdapter, PublicArtifacts
-from .service import StoreService
+from .service import BalanceChangedError, StoreService
 
 
 def create_handler(service: StoreService):
@@ -32,6 +32,9 @@ def create_handler(service: StoreService):
                 user_id = body["user_id"]
                 if not isinstance(user_id, str) or not user_id.strip():
                     raise ValueError("user_id is required")
+                balance_tag = body.get("balance_fingerprint")
+                if balance_tag is not None and not isinstance(balance_tag, str):
+                    raise ValueError("balance_fingerprint must be a string")
                 if self.path == "/activate":
                     initial_balance = (
                         body.get("initial_balance") if isinstance(service.fhe, CKKSAdapter) else body["initial_balance"]
@@ -40,7 +43,8 @@ def create_handler(service: StoreService):
                         raise ValueError("initial_balance must be a Base64 string")
                     result = service.activate(user_id, PublicArtifacts(**body["artifacts"]), initial_balance)
                 elif self.path == "/topup":
-                    result = {"user_id": user_id, "balance": service.topup(user_id, body["amount_ciphertext"])}
+                    balance = service.topup(user_id, body["amount_ciphertext"], balance_fingerprint=balance_tag)
+                    result = {"user_id": user_id, "balance": balance}
                 elif self.path == "/transact":
                     if isinstance(service.fhe, CKKSAdapter) and "price_ciphertext" in body:
                         result = service.transact(
@@ -51,11 +55,14 @@ def create_handler(service: StoreService):
                         result = service.purchase(
                             user_id, body["product_id"], body["discount_id"],
                             body["quantity_ciphertext"], body["metadata_ciphertext"],
+                            balance_fingerprint=balance_tag,
                         )
                 else:
                     self._json(404, {"error": "unknown endpoint"})
                     return
                 self._json(200, result)
+            except BalanceChangedError as exc:
+                self._json(409, {"error": str(exc)})
             except (KeyError, TypeError, ValueError) as exc:
                 self._json(400, {"error": str(exc)})
 

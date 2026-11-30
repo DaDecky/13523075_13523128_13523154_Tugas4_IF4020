@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 import tenseal as ts
 
 from .config import PROFILES
-from .fhe import PublicArtifacts
+from .fhe import PublicArtifacts, ciphertext_fingerprint
 from .tenseal_backend import TenSEALAdapter
 
 
@@ -145,7 +145,14 @@ class StoreClient:
     def topup(self, user_id: str, amount: float) -> dict:
         amount = self._positive(amount, "Nominal topup")
         bundle, local = self._load_account(user_id)
-        result = self._request("/topup", {"user_id": user_id, "amount_ciphertext": self._encrypt([amount], bundle)})
+        balance = self._balance_ciphertext(user_id)
+        current, = self._decrypt(balance, bundle, local)
+        self._check_money_range(local, amount, current + amount)
+        result = self._request("/topup", {
+            "user_id": user_id,
+            "amount_ciphertext": self._encrypt([amount], bundle),
+            "balance_fingerprint": ciphertext_fingerprint(balance),
+        })
         return self._value(result["balance"], bundle, local)
 
     def transact(self, user_id: str, product_id: int, quantity: float, discount_id: int) -> dict:
@@ -153,12 +160,24 @@ class StoreClient:
             raise ValueError("Pilih produk dan kode diskon yang tersedia.")
         quantity = self._positive(quantity, "Kuantitas")
         bundle, local = self._load_account(user_id)
+        catalog = self.catalog()
+        try:
+            price = catalog["products"][str(product_id)]["price"]
+            discount = catalog["discounts"][str(discount_id)]
+        except KeyError as exc:
+            raise ValueError("Pilih produk dan kode diskon yang tersedia.") from exc
+        balance = self._balance_ciphertext(user_id)
+        current, = self._decrypt(balance, bundle, local)
+        subtotal = price * quantity
+        total = subtotal * (1 - discount["rate"]) - discount["fixed"]
+        self._check_money_range(local, subtotal, total, current - total)
         result = self._request("/transact", {
             "user_id": user_id,
             "product_id": product_id,
             "discount_id": discount_id,
             "quantity_ciphertext": self._encrypt([quantity], bundle),
             "metadata_ciphertext": self._encrypt([product_id, quantity, discount_id], bundle),
+            "balance_fingerprint": ciphertext_fingerprint(balance),
         })
         return {
             "id": result["transaction_id"],
@@ -205,6 +224,12 @@ class StoreClient:
     def _value(self, encoded: str, bundle: KeyBundle, local: ts.Context) -> dict:
         value, = self._decrypt(encoded, bundle, local)
         return {"value": value, "preview": self._preview(encoded)}
+
+    def _check_money_range(self, context: ts.Context, *values: float) -> None:
+        limit = self.fhe.money_limit(context)
+        if not all(abs(value) <= limit for value in values):
+            rupiah_limit = f"{limit:,}".replace(",", ".")
+            raise ValueError(f"Nominal atau saldo akhir melebihi batas CKKS akun (±Rp{rupiah_limit}).")
 
     @staticmethod
     def _preview(encoded: str) -> str:

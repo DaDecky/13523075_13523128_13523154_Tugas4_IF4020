@@ -10,6 +10,8 @@ from urllib.request import Request, urlopen
 
 from if4020_fhe_store.api import create_handler as api_handler
 from if4020_fhe_store.client import KeyBundle, StoreClient
+from if4020_fhe_store.config import CKKSParameters
+from if4020_fhe_store.fhe import ciphertext_fingerprint
 from if4020_fhe_store.gui import create_handler as gui_handler
 from if4020_fhe_store.service import StoreService
 from if4020_fhe_store.tenseal_backend import TenSEALAdapter
@@ -34,6 +36,92 @@ def request(url, payload=None):
 
 
 class NativeClientTests(unittest.TestCase):
+    def test_large_purchases_and_later_topups_keep_their_sign(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            service = StoreService(root / "store.db", TenSEALAdapter())
+            with run_http(api_handler(service)) as api:
+                client = StoreClient(api, root / "keys")
+                for profile, amount in (("balanced", 1_000_000), ("compact", 3_000_000)):
+                    with self.subTest(profile=profile):
+                        client.activate(profile, profile)
+                        client.topup(profile, amount)
+                        first_order = client.transact(profile, 1, 1, 0)
+                        self.assertAlmostEqual(first_order["balance"]["value"], amount - 25_000, delta=0.2)
+
+                        # The account balance remains at the post-checkout level when topped up again.
+                        topup = client.topup(profile, amount)
+                        self.assertAlmostEqual(topup["value"], 2 * amount - 25_000, delta=0.2)
+
+                        second_order = client.transact(profile, 1, 120, 3)
+                        self.assertAlmostEqual(second_order["total"]["value"], 2_548_000, delta=15)
+                        expected_balance = 2 * amount - 25_000 - 2_548_000
+                        self.assertAlmostEqual(second_order["balance"]["value"], expected_balance, delta=15)
+                        self.assertAlmostEqual(client.check_balance(profile)["value"], expected_balance, delta=15)
+                        self.assertEqual(len(client.history(profile)), 4)
+
+    def test_legacy_key_import_preserves_balance_and_rejects_out_of_range_writes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            database = root / "store.db"
+            adapter = TenSEALAdapter()
+            service = StoreService(database, adapter)
+            profiles = (
+                CKKSParameters("balanced", 8192, (60, 40, 40, 60), 2**40),
+                CKKSParameters("compact", 8192, (60, 38, 38, 60), 2**38),
+            )
+            backups = {}
+            for profile in profiles:
+                artifacts, secret = adapter.generate_public_artifacts(profile)
+                service.activate(profile.name, artifacts)
+                service.topup(profile.name, adapter.serialize(adapter.encrypt(100_000, artifacts.context)))
+                backups[profile.name] = KeyBundle(profile.name, artifacts, secret).export()
+
+            reopened = StoreService(database, TenSEALAdapter())
+            with run_http(api_handler(reopened)) as api:
+                client = StoreClient(api, root / "recovered")
+                for name, backup in backups.items():
+                    with self.subTest(profile=name):
+                        client.import_keys(name, backup)
+                        self.assertAlmostEqual(client.check_balance(name)["value"], 100_000, delta=0.01)
+                        posted = client.transact(name, 1, 1, 0)
+                        self.assertAlmostEqual(posted["balance"]["value"], 75_000, delta=0.2)
+                        balance = reopened.check_balance(name)
+                        with self.assertRaisesRegex(ValueError, "melebihi batas CKKS"):
+                            client.topup(name, 3_000_000)
+                        with self.assertRaisesRegex(ValueError, "melebihi batas CKKS"):
+                            client.transact(name, 1, 120, 3)
+                        self.assertEqual(reopened.check_balance(name), balance)
+                        self.assertEqual(len(client.history(name)), 2)
+
+    def test_stale_balance_fingerprint_rejects_topup_and_purchase_without_writes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            adapter = TenSEALAdapter()
+            service = StoreService(root / "store.db", adapter)
+            with run_http(api_handler(service)) as api:
+                client = StoreClient(api, root / "keys")
+                client.activate("alice", "balanced")
+                token = ciphertext_fingerprint(service.check_balance("alice"))
+                client.topup("alice", 10_000)
+                current_balance = service.check_balance("alice")
+                key = KeyBundle.load(client.export_keys("alice")).artifacts.context
+                topup = {"amount_ciphertext": adapter.serialize(adapter.encrypt(5_000, key))}
+                purchase = {
+                    "product_id": 1,
+                    "discount_id": 0,
+                    "quantity_ciphertext": adapter.serialize(adapter.encrypt(2, key)),
+                    "metadata_ciphertext": adapter.serialize(adapter.encrypt_vector([1, 2, 0], key)),
+                }
+                for path, fields in (("/topup", topup), ("/transact", purchase)):
+                    with self.subTest(path=path):
+                        with self.assertRaises(HTTPError) as error:
+                            request(api + path, {"user_id": "alice", "balance_fingerprint": token, **fields})
+                        with error.exception as response:
+                            self.assertEqual(response.code, 409)
+                        self.assertEqual(service.check_balance("alice"), current_balance)
+                        self.assertEqual(len(service.get_transactions("alice")), 1)
+
     def test_import_recovers_an_account_after_duplicate_activation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

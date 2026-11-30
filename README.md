@@ -25,10 +25,12 @@ Kedua profil menggunakan pemeriksaan parameter dan NTT bawaan Microsoft SEAL mel
 
 | Profil | Derajat polinomial | Bit modulus | Skala |
 | --- | ---: | --- | ---: |
-| Balanced | 8192 | 60, 40, 40, 60 | 2⁴⁰ |
-| Compact | 8192 | 60, 38, 38, 60 | 2³⁸ |
+| Balanced | 8192 | 60, 18, 40, 40, 60 | 2⁴⁰ |
+| Compact | 8192 | 60, 18, 38, 38, 60 | 2³⁸ |
 
 Tagihan dihitung sebagai `(harga × kuantitas × (1 − diskon persentase)) − potongan tetap`. TenSEAL menjalankan relinearization dan rescaling otomatis setelah setiap perkalian. Auto modulus switching menyelaraskan level operand sebelum operasi berikutnya. Metadata memakai tiga slot berurutan untuk ID produk, kuantitas, dan ID diskon. Klien membulatkan ID ke bilangan bulat terdekat jika selisihnya paling banyak 0,01. Nilai uang hasil dekripsi bersifat aproksimasi dan GUI menampilkannya dengan dua angka desimal. Pembelian tetap diproses ketika saldo akhirnya negatif.
+
+Profil untuk akun baru menyisakan modulus data 60-bit dan 18-bit setelah kedua rescale. Akun dengan kunci lama tetap memakai rantai modulus aslinya. Sebelum mengirim topup atau pembelian, klien memeriksa nominal terkait dan proyeksi saldo terhadap batas konservatif `Q / (4 × skala)`, dengan `Q` hasil kali modulus data yang tersisa setelah dua rescale. Saldo lama yang sudah mengalami wraparound tidak dapat dipulihkan hanya dari ciphertext saldo.
 
 ## REST API
 
@@ -44,6 +46,8 @@ Permintaan POST menggunakan JSON. Nilai sensitif dikirim sebagai string Base64. 
 | `GET /catalog` | — | `products` dan `discounts` dengan ID numerik sebagai kunci |
 
 Riwayat menyertakan `metadata` sebagai string JSON. Entri topup memuat ciphertext nominal pada `amount`. Entri pembelian memuat ciphertext pada `quantity`, `metadata`, dan `total`. Respons sukses menggunakan HTTP 200. Permintaan tidak valid dan akun yang belum diaktifkan menghasilkan HTTP 400.
+
+Klien mengirim `balance_fingerprint` pada topup dan pembelian untuk memastikan server memakai saldo yang sama dengan yang diperiksa klien. Nilainya adalah SHA-256 dari string Base64 saldo yang diperoleh lewat `GET /balance`. Field ini opsional untuk pemanggil API langsung. Jika fingerprint berbeda, server mengembalikan HTTP 409 tanpa mengubah saldo atau riwayat. Pemeriksaan nominal berlangsung di klien karena server hanya menerima nilai terenkripsi.
 
 ## Pengujian
 

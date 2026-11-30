@@ -14,6 +14,10 @@ class FHEError(ValueError):
     pass
 
 
+def ciphertext_fingerprint(encoded: str) -> str:
+    return hashlib.sha256(encoded.encode("ascii")).hexdigest()
+
+
 @dataclass(frozen=True)
 class PublicArtifacts:
     parameter_profile: str

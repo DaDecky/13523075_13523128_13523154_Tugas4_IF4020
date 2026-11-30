@@ -6,9 +6,13 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .catalog import DISCOUNTS, PRODUCTS, Discount
-from .fhe import CKKSAdapter, PublicArtifacts
+from .fhe import CKKSAdapter, PublicArtifacts, ciphertext_fingerprint
 from .storage import Store
 from .tenseal_backend import TenSEALAdapter
+
+
+class BalanceChangedError(ValueError):
+    pass
 
 
 class StoreService:
@@ -49,10 +53,18 @@ class StoreService:
         row, _ = self._account(user_id)
         return row["balance"]
 
-    def topup(self, user_id: str, amount_ciphertext: str) -> str:
+    @staticmethod
+    def _check_balance_fingerprint(balance: str, expected: str | None) -> None:
+        if expected is not None and ciphertext_fingerprint(balance) != expected:
+            raise BalanceChangedError("Saldo sudah berubah. Silakan ulangi permintaan.")
+
+    def topup(
+        self, user_id: str, amount_ciphertext: str, *, balance_fingerprint: str | None = None
+    ) -> str:
         with self.store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             row, artifacts = self._account(user_id, db)
+            self._check_balance_fingerprint(row["balance"], balance_fingerprint)
             key = artifacts.key_reference
             amount = self.fhe.deserialize(amount_ciphertext, key)
             current = self.fhe.deserialize(row["balance"], key)
@@ -66,22 +78,26 @@ class StoreService:
         return self._transact(user_id, price_ciphertext, quantity_ciphertext, metadata_ciphertext, DISCOUNTS[0])
 
     def purchase(
-        self, user_id: str, product_id: int, discount_id: int, quantity_ciphertext: str, metadata_ciphertext: str
+        self, user_id: str, product_id: int, discount_id: int, quantity_ciphertext: str, metadata_ciphertext: str,
+        *, balance_fingerprint: str | None = None,
     ) -> dict:
         if type(product_id) is not int or product_id not in PRODUCTS:
             raise ValueError("unknown product ID")
         if type(discount_id) is not int or discount_id not in DISCOUNTS:
             raise ValueError("unknown discount ID")
         return self._transact(
-            user_id, PRODUCTS[product_id].price, quantity_ciphertext, metadata_ciphertext, DISCOUNTS[discount_id]
+            user_id, PRODUCTS[product_id].price, quantity_ciphertext, metadata_ciphertext, DISCOUNTS[discount_id],
+            balance_fingerprint=balance_fingerprint,
         )
 
     def _transact(
-        self, user_id: str, price: int | str, quantity_ciphertext: str, metadata_ciphertext: str, discount: Discount
+        self, user_id: str, price: int | str, quantity_ciphertext: str, metadata_ciphertext: str, discount: Discount,
+        *, balance_fingerprint: str | None = None,
     ) -> dict:
         with self.store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             row, artifacts = self._account(user_id, db)
+            self._check_balance_fingerprint(row["balance"], balance_fingerprint)
             key = artifacts.key_reference
             if isinstance(price, int):
                 self.fhe.deserialize(metadata_ciphertext, key, size=3)

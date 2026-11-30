@@ -4,10 +4,12 @@ import base64
 import hashlib
 from dataclasses import dataclass
 from functools import lru_cache
+from math import prod
 
 import tenseal as ts
+import tenseal.sealapi  # Registers the types returned by SEALContext.
 
-from .config import PROFILES, CKKSParameters
+from .config import LEGACY_COEFF_MOD_BIT_SIZES, PROFILES, CKKSParameters
 from .fhe import FHEError, PublicArtifacts
 
 
@@ -63,14 +65,15 @@ class TenSEALAdapter:
         if parameters is None:
             raise FHEError("unknown CKKS profile")
         context = _public_context(artifacts.context)
-        # Import the SEAL binding so its parameter types are available to TenSEAL.
-        import tenseal.sealapi  # noqa: F401
-
         actual = context.seal_context().data.key_context_data().parms()
+        allowed_bit_sizes = {
+            parameters.coeff_mod_bit_sizes,
+            LEGACY_COEFF_MOD_BIT_SIZES.get(parameters.name),
+        }
         if (
             actual.scheme() != ts.SCHEME_TYPE.CKKS.value
             or actual.poly_modulus_degree() != parameters.poly_modulus_degree
-            or tuple(modulus.bit_count() for modulus in actual.coeff_modulus()) != parameters.coeff_mod_bit_sizes
+            or tuple(modulus.bit_count() for modulus in actual.coeff_modulus()) not in allowed_bit_sizes
             or context.global_scale != parameters.global_scale
             or not (context.auto_relin and context.auto_rescale and context.auto_mod_switch)
         ):
@@ -88,6 +91,14 @@ class TenSEALAdapter:
         ):
             raise FHEError("local key file does not match the public context")
         return private
+
+    @staticmethod
+    def money_limit(context: ts.Context) -> int:
+        first_level = context.seal_context().data.first_context_data()
+        checkout_level = first_level.next_context_data().next_context_data()
+        modulus = prod(prime.value() for prime in checkout_level.parms().coeff_modulus())
+        # Use half the centered range at checkout to leave room for approximation error.
+        return int(modulus / (4 * context.global_scale))
 
     @staticmethod
     def _context_id(public_key: str) -> bytes:

@@ -9,7 +9,7 @@ class CKKSParameters:
 
     name: str = "balanced"
     poly_modulus_degree: int = 8192
-    coeff_mod_bit_sizes: tuple[int, ...] = (60, 40, 40, 60)
+    coeff_mod_bit_sizes: tuple[int, ...] = (60, 18, 40, 40, 60)
     global_scale: float = 2**40
 
     def validate(self) -> None:
@@ -23,6 +23,11 @@ class CKKSParameters:
 
 PROFILES = {
     "balanced": CKKSParameters(),
-    "compact": CKKSParameters("compact", 8192, (60, 38, 38, 60), 2**38),
+    "compact": CKKSParameters("compact", 8192, (60, 18, 38, 38, 60), 2**38),
 }
 
+# Keep older key bundles and stored balances readable with their original parameters.
+LEGACY_COEFF_MOD_BIT_SIZES = {
+    "balanced": (60, 40, 40, 60),
+    "compact": (60, 38, 38, 60),
+}

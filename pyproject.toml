@@ -9,6 +9,7 @@ dependencies = [
 
 [project.scripts]
 if4020-fhe-store = "if4020_fhe_store:main"
+if4020-fhe-client = "if4020_fhe_store.gui:main"
 
 [build-system]
 requires = ["uv_build>=0.12.7,<0.13.0"]

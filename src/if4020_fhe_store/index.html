@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toko IF4020</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 "Geist", "Inter", system-ui, sans-serif;
+      color: #193128;
+      background: #f3f5ef;
+      --muted: #52665b;
+      --line: #d9e2d8;
+      --green: #206847;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header, main { max-width: 1140px; margin: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+    header { display: flex; justify-content: space-between; align-items: center; padding-block: 2rem 1.25rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: 1.55rem; letter-spacing: -.04em; }
+    h2 { font-size: 1.15rem; letter-spacing: -.025em; }
+    .status-tag { font-size: .82rem; color: var(--green); background: #e0eddf; padding: .3rem .65rem; border-radius: 2rem; }
+    .layout { display: grid; grid-template-columns: minmax(240px, .85fr) minmax(0, 2fr); gap: 1rem; align-items: start; padding-bottom: 3rem; }
+    .workspace { display: grid; gap: 1rem; min-width: 0; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 1rem; padding: 1.25rem; }
+    .account, form { display: grid; gap: .85rem; }
+    .account hr { border: 0; border-top: 1px solid var(--line); width: 100%; }
+    label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 600; }
+    input, select, button { font: inherit; width: 100%; min-width: 0; border-radius: .55rem; padding: .55rem .7rem; }
+    input, select { border: 1px solid #bdcbbf; background: #fff; color: inherit; }
+    button { cursor: pointer; font-weight: 650; border: 1px solid transparent; background: var(--green); color: #fff; }
+    button:hover { background: #195338; }
+    button.secondary { background: #fff; color: #23533b; border-color: #bdcbbf; }
+    button.secondary:hover { background: #edf4eb; }
+    button:disabled { cursor: wait; opacity: .65; }
+    :focus-visible { outline: 3px solid #6eab91; outline-offset: 2px; }
+    .wallet { background: #153e30; color: #fafcf7; border-color: #153e30; }
+    .wallet .toolbar, .history-header { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .toolbar button, .history-header button { width: auto; font-size: .88rem; }
+    .wallet button { background: #2a5948; border-color: #578170; }
+    .wallet button:hover { background: #386a57; }
+    .wallet output { display: block; margin-block: .4rem .15rem; font-weight: 660; font-size: clamp(2rem, 6vw, 3.35rem); letter-spacing: -.06em; }
+    .wallet code { color: #c1dece; }
+    .wallet .negative { color: #ffcaab; }
+    code { color: var(--muted); font-size: .73rem; display: block; overflow-wrap: anywhere; }
+    .actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1rem; align-items: start; }
+    .result { border-top: 1px solid var(--line); padding-top: .7rem; margin-top: .85rem; }
+    .feedback { font-size: .9rem; background: #e5efe7; border-radius: .6rem; padding: .65rem .85rem; }
+    .feedback.error { background: #f9e9e5; color: #843b2c; }
+    .scroll { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: .65rem; font-size: .88rem; }
+    th, td { text-align: left; padding: .65rem .45rem; border-top: 1px solid var(--line); vertical-align: top; }
+    th, .muted { color: var(--muted); }
+    td code { margin-top: .15rem; }
+    #history-empty { margin-top: .65rem; }
+    @media (max-width: 750px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 510px) { .actions { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Toko IF4020</h1>
+    <span class="status-tag">Klien lokal · CKKS</span>
+  </header>
+  <main class="layout">
+    <section class="panel account">
+      <h2>Akun dan kunci</h2>
+      <label>ID akun <input id="account" autocomplete="username" maxlength="64" required></label>
+      <form id="activation">
+        <label>Profil untuk akun baru
+          <select id="profile"><option value="balanced">Balanced</option><option value="compact">Compact</option></select>
+        </label>
+        <button>Aktifkan akun</button>
+      </form>
+      <hr>
+      <button class="secondary" id="export">Ekspor kunci</button>
+      <form id="import">
+        <label>Berkas kunci lokal <input type="file" id="key-file" accept=".json,application/json" required></label>
+        <button class="secondary">Impor kunci</button>
+      </form>
+    </section>
+    <div class="workspace">
+      <section class="panel wallet">
+        <div class="toolbar"><h2>Saldo</h2><button id="balance">Cek saldo</button></div>
+        <output id="balance-value">—</output>
+        <code id="balance-preview" aria-label="Pratinjau ciphertext saldo"></code>
+      </section>
+      <p class="feedback" id="feedback" role="status" hidden></p>
+      <div class="actions">
+        <section class="panel">
+          <form id="topup">
+            <h2>Isi saldo</h2>
+            <label>Nominal (Rp) <input id="amount" type="number" min="0.01" step="0.01" required></label>
+            <button>Topup</button>
+          </form>
+        </section>
+        <section class="panel">
+          <form id="purchase">
+            <h2>Pembelian</h2>
+            <label>Produk <select id="product" required></select></label>
+            <label>Kuantitas <input id="quantity" type="number" min="0.000001" step="any" value="1" required></label>
+            <label>Diskon <select id="discount" required></select></label>
+            <button>Beli</button>
+          </form>
+          <div class="result" id="total" hidden>
+            <strong id="total-value"></strong>
+            <code id="total-preview" aria-label="Pratinjau ciphertext tagihan"></code>
+          </div>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="history-header">
+          <h2>Riwayat</h2>
+          <button class="secondary" id="history">Muat riwayat</button>
+        </div>
+        <p class="muted" id="history-empty" hidden>Belum ada transaksi.</p>
+        <div class="scroll" id="history-table" hidden>
+          <table>
+            <thead><tr><th>ID</th><th>Transaksi</th><th>Nominal / tagihan</th><th>Saldo</th></tr></thead>
+            <tbody id="history-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const amountFormat = new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const quantityFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 6 });
+    const amount = (value) => amountFormat.format(Math.abs(value) < 0.005 ? 0 : value);
+    let catalog = { products: {}, discounts: {} };
+    let busy = false;
+
+    async function request(path, fields) {
+      const options = fields === undefined ? {} : {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: byId("account").value.trim(), ...fields }),
+      };
+      const response = await fetch(path, options);
+      if (!response.ok) throw new Error((await response.json()).error || "Permintaan gagal.");
+      return response;
+    }
+
+    function status(message, error = false) {
+      const feedback = byId("feedback");
+      feedback.textContent = message;
+      feedback.classList.toggle("error", error);
+      feedback.hidden = !message;
+    }
+
+    function bind(id, eventName, operation) {
+      byId(id).addEventListener(eventName, async (event) => {
+        event.preventDefault();
+        if (busy || !byId("account").reportValidity()) return;
+        const controls = document.querySelectorAll("button, #account");
+        busy = true;
+        controls.forEach((element) => element.disabled = true);
+        status("");
+        try {
+          await operation();
+        } catch (error) {
+          status(error.message, true);
+        } finally {
+          busy = false;
+          controls.forEach((element) => element.disabled = false);
+        }
+      });
+    }
+
+    function showBalance(balance) {
+      byId("balance-value").textContent = amount(balance.value);
+      byId("balance-value").classList.toggle("negative", balance.value <= -0.005);
+      byId("balance-preview").textContent = balance.preview;
+    }
+
+    function clearHistory() {
+      byId("history-table").hidden = true;
+      byId("history-empty").hidden = true;
+    }
+
+    byId("account").addEventListener("input", () => {
+      byId("balance-value").textContent = "—";
+      byId("balance-value").classList.remove("negative");
+      byId("balance-preview").textContent = "";
+      byId("total").hidden = true;
+      clearHistory();
+      status("");
+    });
+
+    bind("activation", "submit", async () => {
+      const response = await request("/activate", { profile: byId("profile").value });
+      showBalance(await response.json());
+      status("Akun aktif. Kunci tersimpan di perangkat ini.");
+    });
+    bind("balance", "click", async () => showBalance(await (await request("/balance", {})).json()));
+    bind("topup", "submit", async () => {
+      showBalance(await (await request("/topup", { amount: byId("amount").valueAsNumber })).json());
+      byId("topup").reset();
+      clearHistory();
+      status("Topup berhasil.");
+    });
+    bind("purchase", "submit", async () => {
+      const response = await request("/transact", {
+        product_id: Number(byId("product").value),
+        quantity: byId("quantity").valueAsNumber,
+        discount_id: Number(byId("discount").value),
+      });
+      const result = await response.json();
+      showBalance(result.balance);
+      byId("total-value").textContent = "Tagihan " + amount(result.total.value);
+      byId("total-preview").textContent = result.total.preview;
+      byId("total").hidden = false;
+      clearHistory();
+      status(result.balance.value <= -0.005
+        ? "Pembelian berhasil. Saldo kini negatif."
+        : "Pembelian berhasil.");
+    });
+
+    function cell(row, value, preview) {
+      const target = row.insertCell();
+      target.textContent = value;
+      if (preview) {
+        const code = document.createElement("code");
+        code.textContent = preview;
+        target.append(code);
+      }
+    }
+
+    bind("history", "click", async () => {
+      const { transactions } = await (await request("/history", {})).json();
+      const rows = byId("history-rows");
+      rows.replaceChildren();
+      for (const transaction of transactions) {
+        const row = rows.insertRow();
+        cell(row, transaction.id);
+        const product = catalog.products[transaction.product_id]?.name ?? transaction.product_id;
+        const discount = catalog.discounts[transaction.discount_id]?.name ?? transaction.discount_id;
+        const description = transaction.kind === "topup" ? "Topup" : transaction.product_id === undefined
+          ? "Pembelian" : `${product} × ${quantityFormat.format(transaction.quantity)} · ${discount}`;
+        cell(row, description, transaction.metadata_preview);
+        const value = transaction.amount ?? transaction.total;
+        cell(row, amount(value.value), value.preview);
+        cell(row, amount(transaction.balance.value), transaction.balance.preview);
+      }
+      byId("history-table").hidden = transactions.length === 0;
+      byId("history-empty").hidden = transactions.length !== 0;
+    });
+
+    bind("export", "click", async () => {
+      const response = await request("/export-keys", {});
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "if4020-keys.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    bind("import", "submit", async () => {
+      const file = byId("key-file").files[0];
+      if (file.size > 8 * 1024 * 1024) throw new Error("Berkas kunci terlalu besar.");
+      await request("/import-keys", { keys: await file.text() });
+      byId("import").reset();
+      status("Kunci berhasil diimpor.");
+    });
+
+    async function loadCatalog() {
+      catalog = await (await request("/catalog")).json();
+      for (const [id, product] of Object.entries(catalog.products)) {
+        byId("product").add(new Option(product.name + " · " + amount(product.price), id));
+      }
+      for (const [id, discount] of Object.entries(catalog.discounts)) {
+        byId("discount").add(new Option(discount.name, id));
+      }
+    }
+    loadCatalog().catch((error) => status(error.message, true));
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+[project]
+name = "if4020-fhe-store"
+version = "0.1.0"
+description = "IF4020 Tugas 4"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+if4020-fhe-store = "if4020_fhe_store:main"
+
+[build-system]
+requires = ["uv_build>=0.12.7,<0.13.0"]
+build-backend = "uv_build"

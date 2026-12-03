@@ -1,0 +1,58 @@
+{
+  "id": "U09",
+  "kategori": "Kunci evaluasi berbeda",
+  "masukan": "Evaluasi terisolasi tagihan 12500 x 2 x 0.9 − 500 (acuan 22000) di level SEAL, per profil.",
+  "langkah": [
+    "Bangkitkan pasangan kunci A dan B dengan parameter sama.",
+    "Enkripsi operand dengan pk_A.",
+    "Evaluasi dua perkalian dengan relinearization memakai rk_A, lalu rk_B.",
+    "Dekripsi dengan sk_A.",
+    "Ulangi dengan rk dari profil lain (parameter berbeda)."
+  ],
+  "diharapkan": "rk_A menghasilkan ≈22000; rk_B tidak ditolak tetapi hasil tidak sesuai acuan; rk dengan parameter berbeda ditolak pustaka.",
+  "aktual": "balanced: rk_A → 22000.0004; rk_B tidak ditolak, hasil -1.615e+12; rk profil lain ditolak; compact: rk_A → 22000.0018; rk_B tidak ditolak, hasil 1.803e+13; rk profil lain ditolak",
+  "status": "LULUS",
+  "durasi_s": 0.56,
+  "data": {
+    "balanced": {
+      "rk_own": {
+        "library_error": null,
+        "reference": "22000",
+        "decrypted_raw": "22000.000365626907",
+        "abs_error": 0.000365626907,
+        "rel_error": 1.6619404863636363e-08
+      },
+      "rk_other_keypair_same_params": {
+        "library_error": null,
+        "reference": "22000",
+        "decrypted_raw": "-1614788439312.7568",
+        "abs_error": 1614788461312.7568,
+        "rel_error": 73399475.51421621
+      },
+      "rk_from_compact_profile": {
+        "library_error": "ValueError: relin_keys is not valid for encryption parameters"
+      },
+      "pass": true
+    },
+    "compact": {
+      "rk_own": {
+        "library_error": null,
+        "reference": "22000",
+        "decrypted_raw": "22000.00176942994",
+        "abs_error": 0.00176942994,
+        "rel_error": 8.042863363636364e-08
+      },
+      "rk_other_keypair_same_params": {
+        "library_error": null,
+        "reference": "22000",
+        "decrypted_raw": "18029659856351.97",
+        "abs_error": 18029659834351.97,
+        "rel_error": 819529992.470544
+      },
+      "rk_from_balanced_profile": {
+        "library_error": "ValueError: relin_keys is not valid for encryption parameters"
+      },
+      "pass": true
+    }
+  }
+}

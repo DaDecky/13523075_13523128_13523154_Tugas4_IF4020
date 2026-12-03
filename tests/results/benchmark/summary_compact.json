@@ -1,0 +1,480 @@
+{
+  "profile": "compact",
+  "parameters": {
+    "poly_modulus_degree": 8192,
+    "coeff_mod_bit_sizes": [
+      60,
+      18,
+      38,
+      38,
+      60
+    ],
+    "global_scale": "2^38"
+  },
+  "warmup_runs": 5,
+  "measured_runs": 30,
+  "inputs": {
+    "topup": 12345.67,
+    "bill": [
+      12500,
+      2,
+      0.1,
+      500
+    ],
+    "e2e_order": [
+      2,
+      1,
+      1
+    ]
+  },
+  "environment": {
+    "recorded_at": "2026-12-02T18:01:04+00:00",
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "cpu": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "logical_cpus": 4,
+    "memory_gib": 3.82,
+    "python": "3.13.18",
+    "python_implementation": "CPython",
+    "tenseal": "0.3.18",
+    "numpy": "2.5.5",
+    "timer": "time.perf_counter_ns (monotonic)",
+    "percentile_method": "nearest-rank, P95 = sorted[ceil(0.95 n) - 1]",
+    "tenseal_threads": 1
+  },
+  "timings": {
+    "keygen.total": {
+      "n": 30,
+      "median_ms": 104.221491,
+      "p95_ms": 120.492765,
+      "min_ms": 93.44097,
+      "max_ms": 133.718415,
+      "mean_ms": 105.11842256666667,
+      "covers": "generate_public_artifacts: parameter, sk, pk, rk + serialisasi konteks publik dan privat"
+    },
+    "keygen.context_sk_pk": {
+      "n": 30,
+      "median_ms": 35.1184705,
+      "p95_ms": 40.974319,
+      "min_ms": 33.446168,
+      "max_ms": 43.959966,
+      "mean_ms": 36.2619428,
+      "covers": "ts.context(): parameter SEAL, kunci rahasia, kunci publik"
+    },
+    "keygen.relin_keys": {
+      "n": 30,
+      "median_ms": 16.349716,
+      "p95_ms": 22.092304,
+      "min_ms": 13.45366,
+      "max_ms": 22.253792,
+      "mean_ms": 17.115907566666667,
+      "covers": "generate_relin_keys()"
+    },
+    "keygen.serialize": {
+      "n": 30,
+      "median_ms": 37.583927,
+      "p95_ms": 47.291332,
+      "min_ms": 34.14038,
+      "max_ms": 47.790567,
+      "mean_ms": 39.15829476666667,
+      "covers": "serialisasi konteks publik (pk+rk) dan privat (sk) ke bytes"
+    },
+    "client.encrypt_scalar": {
+      "n": 30,
+      "median_ms": 7.282071999999999,
+      "p95_ms": 9.533886,
+      "min_ms": 6.807044,
+      "max_ms": 10.868302,
+      "mean_ms": 7.715613933333333,
+      "covers": "encode + enkripsi 1 slot (satu pemanggilan ts.ckks_vector)"
+    },
+    "client.encrypt_metadata": {
+      "n": 30,
+      "median_ms": 7.387684,
+      "p95_ms": 8.701966,
+      "min_ms": 6.895372,
+      "max_ms": 12.768991,
+      "mean_ms": 7.698057866666667,
+      "covers": "encode + enkripsi 3 slot metadata"
+    },
+    "client.serialize_b64": {
+      "n": 30,
+      "median_ms": 5.213677,
+      "p95_ms": 6.392526,
+      "min_ms": 4.512297,
+      "max_ms": 6.839818,
+      "mean_ms": 5.297984166666667,
+      "covers": "serialisasi ciphertext + fingerprint + Base64"
+    },
+    "client.deserialize_b64": {
+      "n": 30,
+      "median_ms": 6.314704000000001,
+      "p95_ms": 7.737694,
+      "min_ms": 5.685465,
+      "max_ms": 9.560054,
+      "mean_ms": 6.436733333333334,
+      "covers": "Base64 decode + cek fingerprint + muat ciphertext"
+    },
+    "client.decrypt_fresh": {
+      "n": 30,
+      "median_ms": 2.127174,
+      "p95_ms": 2.719816,
+      "min_ms": 2.023117,
+      "max_ms": 3.707376,
+      "mean_ms": 2.2347862000000003,
+      "covers": "dekripsi + decode ciphertext level awal"
+    },
+    "client.decrypt_after_transact": {
+      "n": 30,
+      "median_ms": 1.064102,
+      "p95_ms": 1.428152,
+      "min_ms": 0.953725,
+      "max_ms": 1.446423,
+      "mean_ms": 1.1251173666666667,
+      "covers": "dekripsi + decode ciphertext saldo setelah Transact (level 1)"
+    },
+    "server.deserialize": {
+      "n": 30,
+      "median_ms": 6.3289715,
+      "p95_ms": 11.214349,
+      "min_ms": 5.71303,
+      "max_ms": 11.268715,
+      "mean_ms": 6.854271,
+      "covers": "muat ciphertext dari Base64 di server (cek fingerprint + TenSEAL load)"
+    },
+    "server.topup_add": {
+      "n": 30,
+      "median_ms": 0.214362,
+      "p95_ms": 0.324862,
+      "min_ms": 0.18352,
+      "max_ms": 0.360162,
+      "mean_ms": 0.23017436666666666,
+      "covers": "Add saldo level awal + nominal"
+    },
+    "server.topup_add_modswitch": {
+      "n": 30,
+      "median_ms": 0.342869,
+      "p95_ms": 0.465879,
+      "min_ms": 0.232949,
+      "max_ms": 0.497264,
+      "mean_ms": 0.34207213333333336,
+      "covers": "Add saldo level 1 + nominal level awal (auto mod switch)"
+    },
+    "server.encrypt_price": {
+      "n": 30,
+      "median_ms": 15.050297,
+      "p95_ms": 18.927898,
+      "min_ms": 12.623734,
+      "max_ms": 19.8537,
+      "mean_ms": 15.295704433333333,
+      "covers": "server mengenkripsi harga dengan pk akun"
+    },
+    "server.encrypt_factor": {
+      "n": 30,
+      "median_ms": 15.784217,
+      "p95_ms": 18.468958,
+      "min_ms": 13.915525,
+      "max_ms": 18.733874,
+      "mean_ms": 15.8109798,
+      "covers": "server mengenkripsi (1 − d) dengan pk akun"
+    },
+    "server.encrypt_fixed": {
+      "n": 30,
+      "median_ms": 16.316092,
+      "p95_ms": 25.78231,
+      "min_ms": 11.771545,
+      "max_ms": 33.919692,
+      "mean_ms": 17.427095266666665,
+      "covers": "server mengenkripsi potongan tetap dengan pk akun"
+    },
+    "server.mult1_auto": {
+      "n": 30,
+      "median_ms": 12.881189,
+      "p95_ms": 15.827212,
+      "min_ms": 8.65027,
+      "max_ms": 16.224993,
+      "mean_ms": 12.5415692,
+      "covers": "Mult harga × kuantitas (TenSEAL: multiply + relinearize + rescale)"
+    },
+    "server.mult2_auto": {
+      "n": 30,
+      "median_ms": 7.016771,
+      "p95_ms": 10.263536,
+      "min_ms": 4.985108,
+      "max_ms": 12.077807,
+      "mean_ms": 7.423768833333333,
+      "covers": "Mult subtotal × (1 − d) (TenSEAL: mod switch operand + multiply + relinearize + rescale)"
+    },
+    "server.sub_fixed": {
+      "n": 30,
+      "median_ms": 0.2565425,
+      "p95_ms": 0.472432,
+      "min_ms": 0.20571,
+      "max_ms": 0.502278,
+      "mean_ms": 0.2891355333333333,
+      "covers": "Sub potongan tetap (auto mod switch + penyelarasan skala)"
+    },
+    "server.sub_balance": {
+      "n": 30,
+      "median_ms": 0.210503,
+      "p95_ms": 0.631611,
+      "min_ms": 0.180354,
+      "max_ms": 0.672112,
+      "mean_ms": 0.2630369,
+      "covers": "Sub saldo − tagihan (auto mod switch)"
+    },
+    "server.transact_eval": {
+      "n": 30,
+      "median_ms": 71.77615700000001,
+      "p95_ms": 93.822534,
+      "min_ms": 53.505208,
+      "max_ms": 96.916407,
+      "mean_ms": 72.08546953333332,
+      "covers": "seluruh evaluasi Transact (3 enkripsi server, 2 Mult, 2 Sub) tanpa DB dan jaringan"
+    },
+    "seal.multiply_l3": {
+      "n": 30,
+      "median_ms": 1.1837655,
+      "p95_ms": 2.669337,
+      "min_ms": 0.751699,
+      "max_ms": 3.302128,
+      "mean_ms": 1.4144028333333334,
+      "covers": "SEAL Evaluator.multiply pada level 3 (tanpa relin/rescale)"
+    },
+    "seal.relinearize_l3": {
+      "n": 30,
+      "median_ms": 8.4030495,
+      "p95_ms": 12.651192,
+      "min_ms": 6.483742,
+      "max_ms": 13.895915,
+      "mean_ms": 8.766681266666666,
+      "covers": "SEAL relinearize_inplace pada level 3"
+    },
+    "seal.rescale_l3": {
+      "n": 30,
+      "median_ms": 1.71,
+      "p95_ms": 2.740447,
+      "min_ms": 1.574475,
+      "max_ms": 5.219524,
+      "mean_ms": 1.9655384,
+      "covers": "SEAL rescale_to_next_inplace dari level 3"
+    },
+    "seal.mod_switch": {
+      "n": 30,
+      "median_ms": 0.11081350000000001,
+      "p95_ms": 0.184148,
+      "min_ms": 0.083932,
+      "max_ms": 0.214074,
+      "mean_ms": 0.12214123333333333,
+      "covers": "SEAL mod_switch_to_inplace operand (1 − d) ke level 2"
+    },
+    "seal.multiply_l2": {
+      "n": 30,
+      "median_ms": 0.786648,
+      "p95_ms": 1.156858,
+      "min_ms": 0.675653,
+      "max_ms": 1.192369,
+      "mean_ms": 0.8280491333333333,
+      "covers": "SEAL multiply pada level 2"
+    },
+    "seal.relinearize_l2": {
+      "n": 30,
+      "median_ms": 4.784159,
+      "p95_ms": 7.922882,
+      "min_ms": 4.137156,
+      "max_ms": 9.447911,
+      "mean_ms": 5.464766233333333,
+      "covers": "SEAL relinearize_inplace pada level 2"
+    },
+    "seal.rescale_l2": {
+      "n": 30,
+      "median_ms": 1.24226,
+      "p95_ms": 2.120505,
+      "min_ms": 0.842833,
+      "max_ms": 2.219076,
+      "mean_ms": 1.3322843,
+      "covers": "SEAL rescale_to_next_inplace dari level 2"
+    },
+    "e2e.topup": {
+      "n": 30,
+      "median_ms": 127.543921,
+      "p95_ms": 150.371164,
+      "min_ms": 110.114979,
+      "max_ms": 161.709851,
+      "mean_ms": 130.98919553333334,
+      "covers": "enkripsi klien → POST /topup (HTTP + SQLite) → dekripsi saldo"
+    },
+    "e2e.transact": {
+      "n": 30,
+      "median_ms": 258.5516685,
+      "p95_ms": 343.645813,
+      "min_ms": 218.643626,
+      "max_ms": 386.467549,
+      "mean_ms": 265.6682572,
+      "covers": "enkripsi kuantitas + metadata → POST /transact (HTTP + SQLite) → dekripsi tagihan dan saldo"
+    },
+    "e2e.topup_app": {
+      "n": 30,
+      "median_ms": 238.5993785,
+      "p95_ms": 309.412745,
+      "min_ms": 177.181218,
+      "max_ms": 457.476033,
+      "mean_ms": 242.30299683333334,
+      "covers": "StoreClient.topup: + GET /balance dan dekripsi untuk cek batas, fingerprint saldo"
+    },
+    "e2e.transact_app": {
+      "n": 30,
+      "median_ms": 420.1457375,
+      "p95_ms": 529.830531,
+      "min_ms": 324.787117,
+      "max_ms": 530.130599,
+      "mean_ms": 427.97070986666665,
+      "covers": "StoreClient.transact: + GET /catalog, GET /balance, cek batas, fingerprint saldo"
+    }
+  },
+  "sizes": [
+    {
+      "profile": "compact",
+      "artifact": "parameter (konteks tanpa kunci)",
+      "binary_bytes": 102,
+      "binary_kib": 0.1,
+      "base64_bytes": 136,
+      "base64_kib": 0.13,
+      "note": "TenSEAL Context.serialize tanpa kunci apa pun"
+    },
+    {
+      "profile": "compact",
+      "artifact": "public key (pk)",
+      "binary_bytes": 505410,
+      "binary_kib": 493.56,
+      "base64_bytes": 673880,
+      "base64_kib": 658.09,
+      "note": "selisih serialisasi konteks dengan dan tanpa pk"
+    },
+    {
+      "profile": "compact",
+      "artifact": "relinearization key (rk)",
+      "binary_bytes": 2031957,
+      "binary_kib": 1984.33,
+      "base64_bytes": 2709276,
+      "base64_kib": 2645.78,
+      "note": "selisih serialisasi konteks dengan dan tanpa rk"
+    },
+    {
+      "profile": "compact",
+      "artifact": "secret key (sk)",
+      "binary_bytes": 251833,
+      "binary_kib": 245.93,
+      "base64_bytes": 335780,
+      "base64_kib": 327.91,
+      "note": "selisih serialisasi; tidak pernah dikirim"
+    },
+    {
+      "profile": "compact",
+      "artifact": "pk (SEAL save)",
+      "binary_bytes": 505404,
+      "binary_kib": 493.56,
+      "base64_bytes": 673872,
+      "base64_kib": 658.08,
+      "note": "serialisasi native SEAL (kompresi zstd bawaan)"
+    },
+    {
+      "profile": "compact",
+      "artifact": "rk (SEAL save)",
+      "binary_bytes": 2031951,
+      "binary_kib": 1984.33,
+      "base64_bytes": 2709268,
+      "base64_kib": 2645.77,
+      "note": "serialisasi native SEAL (kompresi zstd bawaan)"
+    },
+    {
+      "profile": "compact",
+      "artifact": "sk (SEAL save)",
+      "binary_bytes": 251825,
+      "binary_kib": 245.92,
+      "base64_bytes": 335768,
+      "base64_kib": 327.9,
+      "note": "serialisasi native SEAL (kompresi zstd bawaan)"
+    },
+    {
+      "profile": "compact",
+      "artifact": "konteks publik (parameter + pk + rk), dikirim saat Activate",
+      "binary_bytes": 2536866,
+      "binary_kib": 2477.41,
+      "base64_bytes": 3382488,
+      "base64_kib": 3303.21,
+      "note": "artifacts.context pada POST /activate dan tabel accounts"
+    },
+    {
+      "profile": "compact",
+      "artifact": "konteks privat lokal (parameter + pk + sk)",
+      "binary_bytes": 757010,
+      "binary_kib": 739.27,
+      "base64_bytes": 1009348,
+      "base64_kib": 985.69,
+      "note": "secret_context dalam berkas kunci klien"
+    },
+    {
+      "profile": "compact",
+      "artifact": "berkas ekspor if4020-keys.json",
+      "binary_bytes": 4391983,
+      "binary_kib": 4289.05,
+      "base64_bytes": 4391983,
+      "base64_kib": 4289.05,
+      "note": "JSON berisi dua konteks Base64; ukuran berkas apa adanya"
+    },
+    {
+      "profile": "compact",
+      "artifact": "ciphertext nominal / kuantitas (1 slot, level 3)",
+      "binary_bytes": 375048,
+      "binary_kib": 366.26,
+      "base64_bytes": 500064,
+      "base64_kib": 488.34,
+      "note": "32 B fingerprint + serialisasi TenSEAL; min 374223, max 375239 B dari 5 sampel"
+    },
+    {
+      "profile": "compact",
+      "artifact": "ciphertext metadata (3 slot, level 3)",
+      "binary_bytes": 375004,
+      "binary_kib": 366.21,
+      "base64_bytes": 500008,
+      "base64_kib": 488.29,
+      "note": "32 B fingerprint + serialisasi TenSEAL; min 374364, max 375316 B dari 5 sampel"
+    },
+    {
+      "profile": "compact",
+      "artifact": "ciphertext saldo awal Enc(0) (level 3)",
+      "binary_bytes": 374443,
+      "binary_kib": 365.67,
+      "base64_bytes": 499260,
+      "base64_kib": 487.56,
+      "note": "32 B fingerprint + serialisasi TenSEAL; min 374316, max 375021 B dari 5 sampel"
+    },
+    {
+      "profile": "compact",
+      "artifact": "ciphertext saldo setelah Topup (level 3)",
+      "binary_bytes": 374839,
+      "binary_kib": 366.05,
+      "base64_bytes": 499788,
+      "base64_kib": 488.07,
+      "note": "32 B fingerprint + serialisasi TenSEAL; min 374272, max 375005 B dari 5 sampel"
+    },
+    {
+      "profile": "compact",
+      "artifact": "ciphertext total tagihan (level 1)",
+      "binary_bytes": 180257,
+      "binary_kib": 176.03,
+      "base64_bytes": 240344,
+      "base64_kib": 234.71,
+      "note": "32 B fingerprint + serialisasi TenSEAL; min 180257, max 180257 B dari 5 sampel"
+    },
+    {
+      "profile": "compact",
+      "artifact": "ciphertext saldo setelah Transact (level 1)",
+      "binary_bytes": 180306,
+      "binary_kib": 176.08,
+      "base64_bytes": 240408,
+      "base64_kib": 234.77,
+      "note": "32 B fingerprint + serialisasi TenSEAL; min 180306, max 180306 B dari 5 sampel"
+    }
+  ]
+}

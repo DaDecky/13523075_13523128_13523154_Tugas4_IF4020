@@ -1,0 +1,49 @@
+{
+  "id": "U10",
+  "kategori": "Akun belum aktif",
+  "masukan": "user_id 'ghost' yang belum pernah diaktifkan.",
+  "langkah": [
+    "GET /balance, POST /topup, POST /transact, GET /transactions untuk 'ghost'.",
+    "Periksa tabel accounts dan transactions di basis data.",
+    "Panggil cek saldo dari klien tanpa berkas kunci."
+  ],
+  "diharapkan": "Server mengembalikan HTTP 400 (pilihan yang didokumentasikan di README) dan tidak membuat data apa pun.",
+  "aktual": "GET /balance → 400, POST /topup → 400, POST /transact → 400, GET /transactions → 400; baris basis data untuk ghost: 0 akun, 0 riwayat. Klien: \"Kunci akun belum ada di perangkat ini. Aktifkan akun baru atau impor kunci.\"",
+  "status": "LULUS",
+  "durasi_s": 0.42,
+  "data": {
+    "calls": [
+      {
+        "call": "GET /balance",
+        "status": 400,
+        "body": {
+          "error": "'account not found'"
+        }
+      },
+      {
+        "call": "POST /topup",
+        "status": 400,
+        "body": {
+          "error": "'account not found'"
+        }
+      },
+      {
+        "call": "POST /transact",
+        "status": 400,
+        "body": {
+          "error": "'account not found'"
+        }
+      },
+      {
+        "call": "GET /transactions",
+        "status": 400,
+        "body": {
+          "error": "'account not found'"
+        }
+      }
+    ],
+    "db_accounts": 0,
+    "db_transactions": 0,
+    "client_message": "Kunci akun belum ada di perangkat ini. Aktifkan akun baru atau impor kunci."
+  }
+}

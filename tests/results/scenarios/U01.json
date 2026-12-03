@@ -1,0 +1,45 @@
+{
+  "id": "U01",
+  "kategori": "Aktivasi dan saldo awal",
+  "masukan": "Akun baru per profil (balanced, compact); saldo awal Enc(0) dari klien.",
+  "langkah": [
+    "Klien membangkitkan kunci dan mengenkripsi 0.",
+    "POST /activate dengan konteks publik dan Enc(0).",
+    "GET /balance lalu dekripsi di klien.",
+    "Periksa konteks tersimpan di server tidak memuat secret key."
+  ],
+  "diharapkan": "Saldo hasil dekripsi |ŷ| ≤ 0.001; muatan aktivasi dan basis data tanpa secret key.",
+  "aktual": "balanced: ŷ=1.630e-10; compact: ŷ=6.621e-09; secret key tidak terkirim dan tidak tersimpan di server.",
+  "status": "LULUS",
+  "durasi_s": 1.17,
+  "data": {
+    "rows": [
+      {
+        "profile": "balanced",
+        "reference": "0",
+        "decrypted_raw": "1.629907450714326e-10",
+        "abs_error": 1.629907450714326e-10,
+        "rel_error": null,
+        "tolerance": 0.001,
+        "secret_key_in_activate_payload": false,
+        "server_context_has_secret_key": false,
+        "server_context_has_public_key": true,
+        "server_context_has_relin_keys": true,
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "reference": "0",
+        "decrypted_raw": "6.620750184426512e-09",
+        "abs_error": 6.620750184426512e-09,
+        "rel_error": null,
+        "tolerance": 0.001,
+        "secret_key_in_activate_payload": false,
+        "server_context_has_secret_key": false,
+        "server_context_has_public_key": true,
+        "server_context_has_relin_keys": true,
+        "pass": true
+      }
+    ]
+  }
+}

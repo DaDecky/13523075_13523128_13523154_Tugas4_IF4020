@@ -1,0 +1,104 @@
+{
+  "id": "U02",
+  "kategori": "Persistensi kunci dan sesi",
+  "masukan": "Per profil: topup 100000, beli produk 2 x2 diskon 1; ekspor kunci ke berkas.",
+  "langkah": [
+    "Jalankan server (proses A) dan klien; lakukan transaksi; ekspor berkas kunci.",
+    "Hentikan server dan klien.",
+    "Jalankan server baru (proses B) dengan basis data yang sama.",
+    "(a) Klien baru dengan folder kunci kosong mengimpor berkas ekspor.",
+    "(b) Klien baru memakai folder kunci lama tanpa impor.",
+    "Dekripsi saldo dan riwayat; bandingkan dengan sebelum restart; lanjutkan satu topup."
+  ],
+  "diharapkan": "Saldo dan riwayat sama seperti sebelum restart; konteks publik di server dan berkas kunci tidak berubah.",
+  "aktual": "Kedua profil: saldo 86500.00 dan 2 entri riwayat terbaca sama setelah restart, lewat impor maupun folder kunci lama; topup lanjutan berhasil.",
+  "status": "LULUS",
+  "durasi_s": 5.37,
+  "data": {
+    "expected_balance": 86500.0,
+    "rows": [
+      {
+        "profile": "balanced",
+        "mode": "import",
+        "balance_before": "86499.98913265402",
+        "balance_after": "86499.98913265402",
+        "balance_ciphertext_identical": true,
+        "history_entries": 2,
+        "history_identical": true,
+        "server_context_unchanged": true,
+        "local_key_file_unchanged": true,
+        "reference": "86500.0",
+        "decrypted_raw": "86499.98913265402",
+        "abs_error": 0.01086734598,
+        "rel_error": 1.2563405757225434e-07,
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "mode": "same_key_dir",
+        "balance_before": "86499.98913265402",
+        "balance_after": "86499.98913265402",
+        "balance_ciphertext_identical": true,
+        "history_entries": 2,
+        "history_identical": true,
+        "server_context_unchanged": true,
+        "local_key_file_unchanged": true,
+        "reference": "86500.0",
+        "decrypted_raw": "86499.98913265402",
+        "abs_error": 0.01086734598,
+        "rel_error": 1.2563405757225434e-07,
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "mode": "topup_after_restart",
+        "reference": "87500.0",
+        "decrypted_raw": "87499.98913265513",
+        "abs_error": 0.01086734487,
+        "rel_error": 1.241982270857143e-07,
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "mode": "import",
+        "balance_before": "86499.94851951147",
+        "balance_after": "86499.94851951147",
+        "balance_ciphertext_identical": true,
+        "history_entries": 2,
+        "history_identical": true,
+        "server_context_unchanged": true,
+        "local_key_file_unchanged": true,
+        "reference": "86500.0",
+        "decrypted_raw": "86499.94851951147",
+        "abs_error": 0.05148048853,
+        "rel_error": 5.951501564161849e-07,
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "mode": "same_key_dir",
+        "balance_before": "86499.94851951147",
+        "balance_after": "86499.94851951147",
+        "balance_ciphertext_identical": true,
+        "history_entries": 2,
+        "history_identical": true,
+        "server_context_unchanged": true,
+        "local_key_file_unchanged": true,
+        "reference": "86500.0",
+        "decrypted_raw": "86499.94851951147",
+        "abs_error": 0.05148048853,
+        "rel_error": 5.951501564161849e-07,
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "mode": "topup_after_restart",
+        "reference": "87500.0",
+        "decrypted_raw": "87499.94851951013",
+        "abs_error": 0.05148048987,
+        "rel_error": 5.883484556571428e-07,
+        "pass": true
+      }
+    ]
+  }
+}

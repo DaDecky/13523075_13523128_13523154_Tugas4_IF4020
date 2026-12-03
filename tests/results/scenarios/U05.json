@@ -1,0 +1,424 @@
+{
+  "id": "U05",
+  "kategori": "Transaksi dan riwayat",
+  "masukan": "Per profil: topup 500000 lalu 5 pembelian (tanpa diskon, 10%, potongan 5000, 15% + 2000, kuantitas desimal); ditambah contoh acuan spesifikasi 12500 x 2, d=0.1, k=500 pada evaluasi terisolasi.",
+  "langkah": [
+    "Lakukan pembelian berurutan dan dekripsi tagihan serta saldo tiap langkah.",
+    "GET /transactions lalu dekripsi seluruh riwayat (ID produk, kuantitas, ID diskon, tagihan).",
+    "Contoh acuan: StoreService dalam proses yang sama dengan harga dan aturan diskon dari spesifikasi."
+  ],
+  "diharapkan": "Tagihan, saldo, dan isi riwayat sesuai acuan dalam toleransi; ID pulih tepat; contoh acuan ≈ 22000 dan 78000.",
+  "aktual": "10 pembelian dan 10 entri riwayat sesuai acuan; ID pulih tepat; galat tagihan terbesar 2.433e-01 (compact). Contoh acuan → balanced: t̂=22000.0181, saldo=77999.9819, compact: t̂=22000.0858, saldo=77999.9142.",
+  "status": "LULUS",
+  "durasi_s": 5.47,
+  "data": {
+    "purchases": [
+      {
+        "profile": "balanced",
+        "transaction_id": 20,
+        "product_id": 1,
+        "quantity": 2,
+        "discount_id": 0,
+        "total": {
+          "reference": "50000",
+          "decrypted_raw": "50000.04025094694",
+          "abs_error": 0.04025094694,
+          "rel_error": 8.050189388e-07
+        },
+        "balance": {
+          "reference": "450000",
+          "decrypted_raw": "449999.9597490533",
+          "abs_error": 0.0402509467,
+          "rel_error": 8.944654822222221e-08
+        },
+        "total_bound": 0.501,
+        "balance_bound": 5.501,
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "transaction_id": 21,
+        "product_id": 2,
+        "quantity": 4,
+        "discount_id": 1,
+        "total": {
+          "reference": "27000.0",
+          "decrypted_raw": "27000.02171862841",
+          "abs_error": 0.02171862841,
+          "rel_error": 8.043936448148148e-07
+        },
+        "balance": {
+          "reference": "423000.0",
+          "decrypted_raw": "422999.9380304248",
+          "abs_error": 0.0619695752,
+          "rel_error": 1.465001777777778e-07
+        },
+        "total_bound": 0.271,
+        "balance_bound": 5.771000000000001,
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "transaction_id": 22,
+        "product_id": 3,
+        "quantity": 3,
+        "discount_id": 2,
+        "total": {
+          "reference": "31000",
+          "decrypted_raw": "31000.02893821001",
+          "abs_error": 0.02893821001,
+          "rel_error": 9.334906454838709e-07
+        },
+        "balance": {
+          "reference": "392000.0",
+          "decrypted_raw": "391999.9090922149",
+          "abs_error": 0.0909077851,
+          "rel_error": 2.3190761505102041e-07
+        },
+        "total_bound": 0.311,
+        "balance_bound": 6.081,
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "transaction_id": 23,
+        "product_id": 1,
+        "quantity": 2.5,
+        "discount_id": 3,
+        "total": {
+          "reference": "51125.000",
+          "decrypted_raw": "51125.04273326036",
+          "abs_error": 0.04273326036,
+          "rel_error": 8.358583933496332e-07
+        },
+        "balance": {
+          "reference": "340875.000",
+          "decrypted_raw": "340874.86635895446",
+          "abs_error": 0.13364104554,
+          "rel_error": 3.920529388778878e-07
+        },
+        "total_bound": 0.5122500000000001,
+        "balance_bound": 6.592250000000001,
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "transaction_id": 24,
+        "product_id": 2,
+        "quantity": 10,
+        "discount_id": 3,
+        "total": {
+          "reference": "61750.00",
+          "decrypted_raw": "61750.051262951725",
+          "abs_error": 0.051262951725,
+          "rel_error": 8.301692587044535e-07
+        },
+        "balance": {
+          "reference": "279125.000",
+          "decrypted_raw": "279124.8150960029",
+          "abs_error": 0.1849039971,
+          "rel_error": 6.62441548051948e-07
+        },
+        "total_bound": 0.6185,
+        "balance_bound": 7.2097500000000005,
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "transaction_id": 26,
+        "product_id": 1,
+        "quantity": 2,
+        "discount_id": 0,
+        "total": {
+          "reference": "50000",
+          "decrypted_raw": "50000.1911460759",
+          "abs_error": 0.1911460759,
+          "rel_error": 3.822921518e-06
+        },
+        "balance": {
+          "reference": "450000",
+          "decrypted_raw": "449999.8088539284",
+          "abs_error": 0.1911460716,
+          "rel_error": 4.24769048e-07
+        },
+        "total_bound": 0.501,
+        "balance_bound": 5.501,
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "transaction_id": 27,
+        "product_id": 2,
+        "quantity": 4,
+        "discount_id": 1,
+        "total": {
+          "reference": "27000.0",
+          "decrypted_raw": "27000.102868340524",
+          "abs_error": 0.102868340524,
+          "rel_error": 3.8099385379259257e-06
+        },
+        "balance": {
+          "reference": "423000.0",
+          "decrypted_raw": "422999.70598558796",
+          "abs_error": 0.29401441204,
+          "rel_error": 6.950695320094563e-07
+        },
+        "total_bound": 0.271,
+        "balance_bound": 5.771000000000001,
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "transaction_id": 28,
+        "product_id": 3,
+        "quantity": 3,
+        "discount_id": 2,
+        "total": {
+          "reference": "31000",
+          "decrypted_raw": "31000.137607626923",
+          "abs_error": 0.137607626923,
+          "rel_error": 4.4389557071935484e-06
+        },
+        "balance": {
+          "reference": "392000.0",
+          "decrypted_raw": "391999.56837796106",
+          "abs_error": 0.43162203894,
+          "rel_error": 1.1010766299489797e-06
+        },
+        "total_bound": 0.311,
+        "balance_bound": 6.081,
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "transaction_id": 29,
+        "product_id": 1,
+        "quantity": 2.5,
+        "discount_id": 3,
+        "total": {
+          "reference": "51125.000",
+          "decrypted_raw": "51125.20271277335",
+          "abs_error": 0.20271277335,
+          "rel_error": 3.965042021515892e-06
+        },
+        "balance": {
+          "reference": "340875.000",
+          "decrypted_raw": "340874.3656651876",
+          "abs_error": 0.6343348124,
+          "rel_error": 1.8609015398606528e-06
+        },
+        "total_bound": 0.5122500000000001,
+        "balance_bound": 6.592250000000001,
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "transaction_id": 30,
+        "product_id": 2,
+        "quantity": 10,
+        "discount_id": 3,
+        "total": {
+          "reference": "61750.00",
+          "decrypted_raw": "61750.24327625691",
+          "abs_error": 0.24327625691,
+          "rel_error": 3.939696468178138e-06
+        },
+        "balance": {
+          "reference": "279125.000",
+          "decrypted_raw": "279124.1223889307",
+          "abs_error": 0.8776110693,
+          "rel_error": 3.144150718495298e-06
+        },
+        "total_bound": 0.6185,
+        "balance_bound": 7.2097500000000005,
+        "pass": true
+      }
+    ],
+    "history": [
+      {
+        "profile": "balanced",
+        "id": 20,
+        "product_id": 1,
+        "quantity_raw": "2.000000001653572",
+        "discount_id": 0,
+        "total": {
+          "reference": "50000",
+          "decrypted_raw": "50000.04025094694",
+          "abs_error": 0.04025094694,
+          "rel_error": 8.050189388e-07
+        },
+        "metadata_preview": "1AzdfW+xpzqZDI5zDkkegDMMulzavEoa/gXP2C/ucqnTAoBO…",
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "id": 21,
+        "product_id": 2,
+        "quantity_raw": "3.999999998765077",
+        "discount_id": 1,
+        "total": {
+          "reference": "27000.0",
+          "decrypted_raw": "27000.02171862841",
+          "abs_error": 0.02171862841,
+          "rel_error": 8.043936448148148e-07
+        },
+        "metadata_preview": "PnwDzGebNbLIeANuPWETVDeuASeIXgabhB4MlStVBOtzGQdT…",
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "id": 22,
+        "product_id": 3,
+        "quantity_raw": "2.9999999988796002",
+        "discount_id": 2,
+        "total": {
+          "reference": "31000",
+          "decrypted_raw": "31000.02893821001",
+          "abs_error": 0.02893821001,
+          "rel_error": 9.334906454838709e-07
+        },
+        "metadata_preview": "BYOjsRB1wQ8KRv92EHBtAAsjs/kT3KYEC/mGUeez3KoGQVTE…",
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "id": 23,
+        "product_id": 1,
+        "quantity_raw": "2.500000002477371",
+        "discount_id": 3,
+        "total": {
+          "reference": "51125.000",
+          "decrypted_raw": "51125.04273326036",
+          "abs_error": 0.04273326036,
+          "rel_error": 8.358583933496332e-07
+        },
+        "metadata_preview": "fj7RLKoO/0FMcRJl9gr+yvLsy2iQAuWvvW6VHF4IEQuuhaSO…",
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "id": 24,
+        "product_id": 2,
+        "quantity_raw": "10.000000000042576",
+        "discount_id": 3,
+        "total": {
+          "reference": "61750.00",
+          "decrypted_raw": "61750.051262951725",
+          "abs_error": 0.051262951725,
+          "rel_error": 8.301692587044535e-07
+        },
+        "metadata_preview": "oLwoA8dQAmELGpi5J2II61KhJzhiMQPa30geXGPICadjDcZD…",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "id": 26,
+        "product_id": 1,
+        "quantity_raw": "2.0000000015120887",
+        "discount_id": 0,
+        "total": {
+          "reference": "50000",
+          "decrypted_raw": "50000.1911460759",
+          "abs_error": 0.1911460759,
+          "rel_error": 3.822921518e-06
+        },
+        "metadata_preview": "stqmnQwzk+/LIT4/AsHh0l8KatsGqTxGwbff/g75eN0462iA…",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "id": 27,
+        "product_id": 2,
+        "quantity_raw": "4.000000001100276",
+        "discount_id": 1,
+        "total": {
+          "reference": "27000.0",
+          "decrypted_raw": "27000.102868340524",
+          "abs_error": 0.102868340524,
+          "rel_error": 3.8099385379259257e-06
+        },
+        "metadata_preview": "M4cIE6g0yy9vhQzYHRSQJbg9Btv0/IPOcuEH/LFvjdVzUg+z…",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "id": 28,
+        "product_id": 3,
+        "quantity_raw": "3.0000000012757218",
+        "discount_id": 2,
+        "total": {
+          "reference": "31000",
+          "decrypted_raw": "31000.137607626923",
+          "abs_error": 0.137607626923,
+          "rel_error": 4.4389557071935484e-06
+        },
+        "metadata_preview": "PQPowGbJKwW3AKWxcCsdCIgHpqzN7HcYKQhnjuiV+PO5C58f…",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "id": 29,
+        "product_id": 1,
+        "quantity_raw": "2.499999995325616",
+        "discount_id": 3,
+        "total": {
+          "reference": "51125.000",
+          "decrypted_raw": "51125.20271277335",
+          "abs_error": 0.20271277335,
+          "rel_error": 3.965042021515892e-06
+        },
+        "metadata_preview": "LAIPD/gjvAsfdA5TvlmDGURLDnAAwqlR7C4FcOlKMLy9+Az/…",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "id": 30,
+        "product_id": 2,
+        "quantity_raw": "10.0000000153542",
+        "discount_id": 3,
+        "total": {
+          "reference": "61750.00",
+          "decrypted_raw": "61750.24327625691",
+          "abs_error": 0.24327625691,
+          "rel_error": 3.939696468178138e-06
+        },
+        "metadata_preview": "bX81Hb4D/wb/vLP2ughQF7FmNSpcAA6yIv15H2kIMBz/2Jg8…",
+        "pass": true
+      }
+    ],
+    "spec_reference_example": [
+      {
+        "profile": "balanced",
+        "total": {
+          "reference": "22000",
+          "decrypted_raw": "22000.018071924223",
+          "abs_error": 0.018071924223,
+          "rel_error": 8.214511010454545e-07
+        },
+        "balance": {
+          "reference": "78000",
+          "decrypted_raw": "77999.98192807622",
+          "abs_error": 0.01807192378,
+          "rel_error": 2.316913305128205e-07
+        },
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "total": {
+          "reference": "22000",
+          "decrypted_raw": "22000.08575534992",
+          "abs_error": 0.08575534992,
+          "rel_error": 3.897970450909091e-06
+        },
+        "balance": {
+          "reference": "78000",
+          "decrypted_raw": "77999.91424466172",
+          "abs_error": 0.08575533828,
+          "rel_error": 1.0994274138461538e-06
+        },
+        "pass": true
+      }
+    ]
+  }
+}

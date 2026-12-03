@@ -1,0 +1,187 @@
+{
+  "id": "U04",
+  "kategori": "Topup berulang",
+  "masukan": "Per profil: topup 100000; 2500.75; 0.5; 12345.678; 50000; 0.01; 999999.99.",
+  "langkah": [
+    "Aktifkan akun.",
+    "Lakukan tiap topup berurutan.",
+    "Dekripsi saldo setelah tiap topup.",
+    "Bandingkan dengan penjumlahan Decimal."
+  ],
+  "diharapkan": "Setiap |ŷ − y| ≤ 1e-3 + 1e-5 × Σ|nominal| sampai langkah itu.",
+  "aktual": "14 topup lulus; galat absolut terbesar 1.130e-08 (compact, langkah 7).",
+  "status": "LULUS",
+  "durasi_s": 4.42,
+  "data": {
+    "rows": [
+      {
+        "profile": "balanced",
+        "step": 1,
+        "amount": "100000",
+        "reference": "100000",
+        "decrypted_raw": "100000.00000000019",
+        "abs_error": 1.9e-10,
+        "rel_error": 1.8999999999999997e-15,
+        "bound": 1.001,
+        "rounded_2dp": "100000.00",
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "step": 2,
+        "amount": "2500.75",
+        "reference": "102500.75",
+        "decrypted_raw": "102500.74999999978",
+        "abs_error": 2.2e-10,
+        "rel_error": 2.14632575859201e-15,
+        "bound": 1.0260075,
+        "rounded_2dp": "102500.75",
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "step": 3,
+        "amount": "0.5",
+        "reference": "102501.25",
+        "decrypted_raw": "102501.24999999939",
+        "abs_error": 6.1e-10,
+        "rel_error": 5.951146937232473e-15,
+        "bound": 1.0260125,
+        "rounded_2dp": "102501.25",
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "step": 4,
+        "amount": "12345.678",
+        "reference": "114846.928",
+        "decrypted_raw": "114846.92799999948",
+        "abs_error": 5.2e-10,
+        "rel_error": 4.527765862400777e-15,
+        "bound": 1.14946928,
+        "rounded_2dp": "114846.93",
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "step": 5,
+        "amount": "50000",
+        "reference": "164846.928",
+        "decrypted_raw": "164846.92799999926",
+        "abs_error": 7.4e-10,
+        "rel_error": 4.4890129830020246e-15,
+        "bound": 1.64946928,
+        "rounded_2dp": "164846.93",
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "step": 6,
+        "amount": "0.01",
+        "reference": "164846.938",
+        "decrypted_raw": "164846.93800000026",
+        "abs_error": 2.6e-10,
+        "rel_error": 1.5772206821336286e-15,
+        "bound": 1.64946938,
+        "rounded_2dp": "164846.94",
+        "pass": true
+      },
+      {
+        "profile": "balanced",
+        "step": 7,
+        "amount": "999999.99",
+        "reference": "1164846.928",
+        "decrypted_raw": "1164846.9279999996",
+        "abs_error": 4e-10,
+        "rel_error": 3.433927586406443e-16,
+        "bound": 11.64946928,
+        "rounded_2dp": "1164846.93",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "step": 1,
+        "amount": "100000",
+        "reference": "100000",
+        "decrypted_raw": "99999.99999999432",
+        "abs_error": 5.68e-09,
+        "rel_error": 5.68e-14,
+        "bound": 1.001,
+        "rounded_2dp": "100000.00",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "step": 2,
+        "amount": "2500.75",
+        "reference": "102500.75",
+        "decrypted_raw": "102500.74999999927",
+        "abs_error": 7.3e-10,
+        "rel_error": 7.121899108055306e-15,
+        "bound": 1.0260075,
+        "rounded_2dp": "102500.75",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "step": 3,
+        "amount": "0.5",
+        "reference": "102501.25",
+        "decrypted_raw": "102501.2499999987",
+        "abs_error": 1.3e-09,
+        "rel_error": 1.2682772161315107e-14,
+        "bound": 1.0260125,
+        "rounded_2dp": "102501.25",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "step": 4,
+        "amount": "12345.678",
+        "reference": "114846.928",
+        "decrypted_raw": "114846.92799999396",
+        "abs_error": 6.04e-09,
+        "rel_error": 5.259174194019364e-14,
+        "bound": 1.14946928,
+        "rounded_2dp": "114846.93",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "step": 5,
+        "amount": "50000",
+        "reference": "164846.928",
+        "decrypted_raw": "164846.92799999175",
+        "abs_error": 8.25e-09,
+        "rel_error": 5.004642852671175e-14,
+        "bound": 1.64946928,
+        "rounded_2dp": "164846.93",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "step": 6,
+        "amount": "0.01",
+        "reference": "164846.938",
+        "decrypted_raw": "164846.9379999909",
+        "abs_error": 9.1e-09,
+        "rel_error": 5.520272387467701e-14,
+        "bound": 1.64946938,
+        "rounded_2dp": "164846.94",
+        "pass": true
+      },
+      {
+        "profile": "compact",
+        "step": 7,
+        "amount": "999999.99",
+        "reference": "1164846.928",
+        "decrypted_raw": "1164846.9279999887",
+        "abs_error": 1.13e-08,
+        "rel_error": 9.700845431598202e-15,
+        "bound": 11.64946928,
+        "rounded_2dp": "1164846.93",
+        "pass": true
+      }
+    ]
+  }
+}

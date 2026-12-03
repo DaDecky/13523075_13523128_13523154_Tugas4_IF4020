@@ -58,4 +58,31 @@ uv run --locked python -m compileall -q src tests
 
 Tes integrasi menjalankan API dan endpoint GUI lewat HTTP dengan kedua profil. Skenarionya mencakup topup desimal, transaksi tanpa diskon dan dengan tiap jenis diskon, saldo negatif, serta pemulihan saldo dan riwayat dari kunci ekspor setelah restart.
 
+### Skenario U01–U10, akurasi, dan benchmark
+
+Skrip berada di `tests/harness/` dan menjalankan server sebagai proses terpisah dengan basis data SQLite sementara. Nilai acuan dan hasil dekripsi hanya ditulis ke berkas hasil di klien, tidak pernah dikirim ke server.
+
+```sh
+uv run --locked python tests/harness/scenarios.py    # U01–U10, ±30 detik
+uv run --locked python tests/harness/accuracy.py     # 5 rangkaian transaksi per profil, ±30 detik
+uv run --locked python tests/harness/benchmark.py    # dua profil, ±3 menit
+```
+
+`scenarios.py` dapat menerima ID tertentu, misalnya `scenarios.py U03 U08`. `benchmark.py` dapat menerima `--profile balanced` atau `--profile compact`.
+
+| Berkas hasil | Isi |
+| --- | --- |
+| `tests/results/scenarios/U01.json` … `U10.json` | Masukan, langkah, hasil yang diharapkan, hasil aktual, dan data mentah tiap skenario |
+| `tests/results/scenarios/summary.md` | Tabel ringkas U01–U10 |
+| `tests/results/scenarios/json_examples.json` | Contoh JSON permintaan dan respons; nilai sensitif berupa ciphertext Base64 |
+| `tests/results/accuracy/steps_<profil>.csv` | Hasil dekripsi mentah (sebelum pembulatan), acuan `Decimal`, galat absolut dan relatif untuk setiap perubahan saldo |
+| `tests/results/accuracy/summary.md` | Galat maksimum per rangkaian |
+| `tests/results/benchmark/raw_timings_<profil>.csv` | Seluruh sampel waktu (ns) |
+| `tests/results/benchmark/sizes_<profil>.csv` | Ukuran parameter, kunci, dan ciphertext dalam biner dan Base64 |
+| `tests/results/benchmark/summary.md` | Median, P95, dan ukuran artefak untuk kedua profil |
+
+Toleransi galat ditetapkan sebelum pengujian: nilai segar dan `Enc(0)` paling jauh 0,001 dari acuan, lalu setiap topup atau pembelian menambah batas sebesar 10⁻⁵ × nominalnya. Kuantitas pada metadata harus berada dalam 0,001, dan ID dibulatkan jika selisihnya paling banyak 0,01. Galat relatif tidak dihitung saat acuan bernilai nol.
+
+Benchmark menjalankan 5 putaran pemanasan dan 30 putaran terukur dengan `time.perf_counter_ns`. P95 memakai metode nearest-rank, yaitu elemen ke-⌈0,95n⌉ pada data terurut. Evaluasi server diukur tanpa jaringan dan basis data. TenSEAL menggabungkan multiply, relinearization, dan rescaling dalam satu operasi, sehingga ketiga langkah itu juga diukur terpisah melalui `tenseal.sealapi`. Waktu end-to-end mencakup enkripsi, HTTP, SQLite, dan dekripsi. Varian `_app` juga mencakup pemeriksaan saldo dan katalog yang dilakukan klien sebelum mengirim permintaan.
+
 Server juga dapat dijalankan dengan `--simulate` untuk kompatibilitas dengan tes lama. Pada mode ini Base64 memuat angka asli. [Hasil tes simulasi sebelumnya](tests/results/simulation.txt).

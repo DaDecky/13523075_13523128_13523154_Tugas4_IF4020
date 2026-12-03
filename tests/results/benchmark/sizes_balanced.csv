@@ -1,0 +1,17 @@
+profile,artifact,binary_bytes,binary_kib,base64_bytes,base64_kib,note
+balanced,parameter (konteks tanpa kunci),101,0.1,136,0.13,TenSEAL Context.serialize tanpa kunci apa pun
+balanced,public key (pk),510413,498.45,680552,664.6,selisih serialisasi konteks dengan dan tanpa pk
+balanced,relinearization key (rk),2050800,2002.73,2734400,2670.31,selisih serialisasi konteks dengan dan tanpa rk
+balanced,secret key (sk),254489,248.52,339320,331.37,selisih serialisasi; tidak pernah dikirim
+balanced,pk (SEAL save),510407,498.44,680544,664.59,serialisasi native SEAL (kompresi zstd bawaan)
+balanced,rk (SEAL save),2050794,2002.73,2734392,2670.3,serialisasi native SEAL (kompresi zstd bawaan)
+balanced,sk (SEAL save),254481,248.52,339308,331.36,serialisasi native SEAL (kompresi zstd bawaan)
+balanced,"konteks publik (parameter + pk + rk), dikirim saat Activate",2561714,2501.67,3415620,3335.57,artifacts.context pada POST /activate dan tabel accounts
+balanced,konteks privat lokal (parameter + pk + sk),764479,746.56,1019308,995.42,secret_context dalam berkas kunci klien
+balanced,berkas ekspor if4020-keys.json,4435077,4331.13,4435077,4331.13,JSON berisi dua konteks Base64; ukuran berkas apa adanya
+balanced,"ciphertext nominal / kuantitas (1 slot, level 3)",379613,370.72,506152,494.29,"32 B fingerprint + serialisasi TenSEAL; min 379476, max 380397 B dari 5 sampel"
+balanced,"ciphertext metadata (3 slot, level 3)",379743,370.84,506324,494.46,"32 B fingerprint + serialisasi TenSEAL; min 379433, max 379988 B dari 5 sampel"
+balanced,ciphertext saldo awal Enc(0) (level 3),379792,370.89,506392,494.52,"32 B fingerprint + serialisasi TenSEAL; min 379617, max 380352 B dari 5 sampel"
+balanced,ciphertext saldo setelah Topup (level 3),379858,370.96,506480,494.61,"32 B fingerprint + serialisasi TenSEAL; min 379696, max 380098 B dari 5 sampel"
+balanced,ciphertext total tagihan (level 1),180259,176.03,240348,234.71,"32 B fingerprint + serialisasi TenSEAL; min 180259, max 180259 B dari 5 sampel"
+balanced,ciphertext saldo setelah Transact (level 1),180169,175.95,240228,234.6,"32 B fingerprint + serialisasi TenSEAL; min 180169, max 180169 B dari 5 sampel"

@@ -1,0 +1,120 @@
+{
+  "note": "Base64 dipotong untuk keterbacaan; panjang aslinya dicantumkan.",
+  "numeric_fields_in_requests": [
+    "discount_id",
+    "product_id"
+  ],
+  "allowed_plain_fields": [
+    "product_id",
+    "discount_id"
+  ],
+  "examples": {
+    "/activate": {
+      "request": {
+        "user_id": "u01-balanced",
+        "artifacts": {
+          "parameter_profile": "balanced",
+          "public_key": "",
+          "relin_key": "",
+          "context": "ClZeoRAEAwIAAFYAAAAAAAAAKLUv/SCh7QEAdAICACAABQBe…<3415424 karakter Base64>"
+        },
+        "initial_balance": "AmOLPAzSyzAblg8Mq+F5bGh1o7goY9Bh8htDOYNeS9EKAQES…<506836 karakter Base64>"
+      },
+      "response": {
+        "user_id": "u01-balanced",
+        "balance": "AmOLPAzSyzAblg8Mq+F5bGh1o7goY9Bh8htDOYNeS9EKAQES…<506836 karakter Base64>"
+      }
+    },
+    "/balance": {
+      "request": null,
+      "response": {
+        "user_id": "u01-balanced",
+        "balance": "AmOLPAzSyzAblg8Mq+F5bGh1o7goY9Bh8htDOYNeS9EKAQES…<506836 karakter Base64>"
+      }
+    },
+    "/topup": {
+      "request": {
+        "user_id": "u02-balanced",
+        "amount_ciphertext": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<506020 karakter Base64>",
+        "balance_fingerprint": "b8db91951de823b5a8509dfad17c2f3dbc85739d0a2f174929298658a029c4d8"
+      },
+      "response": {
+        "user_id": "u02-balanced",
+        "balance": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<507048 karakter Base64>"
+      }
+    },
+    "/catalog": {
+      "request": null,
+      "response": {
+        "products": {
+          "1": {
+            "name": "Buku catatan",
+            "price": 25000
+          },
+          "2": {
+            "name": "Pulpen",
+            "price": 7500
+          },
+          "3": {
+            "name": "Map dokumen",
+            "price": 12000
+          }
+        },
+        "discounts": {
+          "0": {
+            "name": "Tanpa diskon",
+            "rate": 0,
+            "fixed": 0
+          },
+          "1": {
+            "name": "Diskon 10%",
+            "rate": 0.1,
+            "fixed": 0
+          },
+          "2": {
+            "name": "Potongan Rp5.000",
+            "rate": 0,
+            "fixed": 5000
+          },
+          "3": {
+            "name": "Diskon 15% + potongan Rp2.000",
+            "rate": 0.15,
+            "fixed": 2000
+          }
+        }
+      }
+    },
+    "/transact": {
+      "request": {
+        "user_id": "u02-balanced",
+        "product_id": 2,
+        "discount_id": 1,
+        "quantity_ciphertext": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<506636 karakter Base64>",
+        "metadata_ciphertext": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQMS…<506716 karakter Base64>",
+        "balance_fingerprint": "47a1c162bd206db799fbb612d37b6b92c1527919c8a78dc1ea7312b34ff0816c"
+      },
+      "response": {
+        "transaction_id": 2,
+        "balance": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<239976 karakter Base64>",
+        "total": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<240380 karakter Base64>"
+      }
+    },
+    "/transactions": {
+      "request": null,
+      "response": {
+        "transactions": [
+          {
+            "id": 1,
+            "metadata": "{\"kind\": \"topup\", \"amount\": \"WGk67QboO7v5rU3MF/+…<506051 karakter Base64>",
+            "balance": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<507048 karakter Base64>"
+          },
+          {
+            "id": 2,
+            "metadata": "{\"kind\": \"transaction\", \"quantity\": \"WGk67QboO7v…<1253800 karakter Base64>",
+            "balance": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<239976 karakter Base64>"
+          }
+        ]
+      }
+    }
+  }
+}

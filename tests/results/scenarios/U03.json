@@ -1,0 +1,45 @@
+{
+  "id": "U03",
+  "kategori": "Isolasi antarpengguna",
+  "masukan": "alice dan bob (balanced, kunci berbeda), carol (compact).",
+  "langkah": [
+    "alice: topup 100000, beli produk 1 x2. bob: topup 30000, beli produk 2 x1 diskon 1.",
+    "Dekripsi saldo masing-masing dengan kunci sendiri.",
+    "bob mencoba mendekripsi ciphertext saldo alice (lewat klien, lalu langsung lewat TenSEAL tanpa pemeriksaan fingerprint).",
+    "carol (parameter berbeda) mencoba memuat ciphertext alice.",
+    "Kirim ciphertext nominal milik bob ke topup alice."
+  ],
+  "diharapkan": "Saldo tiap akun sesuai acuan; kunci bob tidak memulihkan saldo alice; server menolak ciphertext akun lain.",
+  "aktual": "Saldo alice ŷ=49999.9597 (acuan 50000), bob ŷ=23249.9946 (acuan 23250.0). Klien bob ditolak: ciphertext key mismatch. Dekripsi langsung dengan kunci bob menghasilkan -5.707e+12, bukan 50000. Carol: dimuat, hasil 3308485226664.882. Topup alice dengan ciphertext bob: HTTP 400, saldo alice tidak berubah.",
+  "status": "LULUS",
+  "durasi_s": 2.78,
+  "data": {
+    "alice": {
+      "reference": "50000",
+      "decrypted_raw": "49999.95965930254",
+      "abs_error": 0.04034069746,
+      "rel_error": 8.068139492e-07
+    },
+    "bob": {
+      "reference": "23250.0",
+      "decrypted_raw": "23249.994571414187",
+      "abs_error": 0.005428585813,
+      "rel_error": 2.3348756184946237e-07
+    },
+    "bob_client_decrypts_alice": "ditolak: ciphertext key mismatch",
+    "bob_secret_key_on_alice_ciphertext_raw": "-5707048715032.639",
+    "carol_compact_on_alice_ciphertext": "dimuat, hasil 3308485226664.882",
+    "cross_account_topup": {
+      "status": 400,
+      "body": {
+        "error": "ciphertext key mismatch"
+      },
+      "alice_balance_unchanged": true
+    },
+    "history_lengths": {
+      "u03-alice": 2,
+      "u03-bob": 2,
+      "u03-carol": 0
+    }
+  }
+}

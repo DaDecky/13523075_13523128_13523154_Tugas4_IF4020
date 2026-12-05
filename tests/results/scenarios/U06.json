@@ -5,29 +5,29 @@
   "langkah": [
     "Lakukan pembelian dengan tagihan di atas saldo.",
     "Dekripsi saldo hasil transaksi dan GET /balance.",
-    "Periksa aturan tampilan GUI (saldo ≤ −0.005 ditandai negatif)."
+    "Periksa bahwa hasil dekripsi saldo bertanda negatif."
   ],
   "diharapkan": "Server tetap mengurangi saldo; klien mendapat saldo ≈ −40000 dan menandainya negatif; riwayat tercatat.",
-  "aktual": "balanced: ŷ=-40000.0403, ditandai negatif; compact: ŷ=-40000.1908, ditandai negatif",
+  "aktual": "balanced: ŷ=-40000.0402, ditandai negatif; compact: ŷ=-40000.1912, ditandai negatif",
   "status": "LULUS",
-  "durasi_s": 1.79,
+  "durasi_s": 1.0,
   "data": {
     "rows": [
       {
         "profile": "balanced",
         "reference": "-40000",
-        "decrypted_raw": "-40000.040301419525",
-        "abs_error": 0.040301419525,
-        "rel_error": 1.007535488125e-06,
+        "decrypted_raw": "-40000.040230477876",
+        "abs_error": 0.040230477876,
+        "rel_error": 1.0057619469e-06,
         "flagged_negative": true,
         "pass": true
       },
       {
         "profile": "compact",
         "reference": "-40000",
-        "decrypted_raw": "-40000.19076342522",
-        "abs_error": 0.19076342522,
-        "rel_error": 4.7690856305e-06,
+        "decrypted_raw": "-40000.19123871954",
+        "abs_error": 0.19123871954,
+        "rel_error": 4.7809679885e-06,
         "flagged_negative": true,
         "pass": true
       }

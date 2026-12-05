@@ -10,7 +10,7 @@
   "diharapkan": "Server mengembalikan HTTP 400 (pilihan yang didokumentasikan di README) dan tidak membuat data apa pun.",
   "aktual": "GET /balance → 400, POST /topup → 400, POST /transact → 400, GET /transactions → 400; baris basis data untuk ghost: 0 akun, 0 riwayat. Klien: \"Kunci akun belum ada di perangkat ini. Aktifkan akun baru atau impor kunci.\"",
   "status": "LULUS",
-  "durasi_s": 0.42,
+  "durasi_s": 0.23,
   "data": {
     "calls": [
       {

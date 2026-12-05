@@ -10,25 +10,25 @@
     "Kirim ciphertext nominal milik bob ke topup alice."
   ],
   "diharapkan": "Saldo tiap akun sesuai acuan; kunci bob tidak memulihkan saldo alice; server menolak ciphertext akun lain.",
-  "aktual": "Saldo alice ŷ=49999.9597 (acuan 50000), bob ŷ=23249.9946 (acuan 23250.0). Klien bob ditolak: ciphertext key mismatch. Dekripsi langsung dengan kunci bob menghasilkan -5.707e+12, bukan 50000. Carol: dimuat, hasil 3308485226664.882. Topup alice dengan ciphertext bob: HTTP 400, saldo alice tidak berubah.",
+  "aktual": "Saldo alice ŷ=49999.9599 (acuan 50000), bob ŷ=23249.9946 (acuan 23250.0). Klien bob ditolak: ciphertext key mismatch. Dekripsi langsung dengan kunci bob menghasilkan 2.462e+12, bukan 50000. Carol: dimuat, hasil 1911407432645.957. Topup alice dengan ciphertext bob: HTTP 400, saldo alice tidak berubah.",
   "status": "LULUS",
-  "durasi_s": 2.78,
+  "durasi_s": 1.35,
   "data": {
     "alice": {
       "reference": "50000",
-      "decrypted_raw": "49999.95965930254",
-      "abs_error": 0.04034069746,
-      "rel_error": 8.068139492e-07
+      "decrypted_raw": "49999.959854204964",
+      "abs_error": 0.040145795036,
+      "rel_error": 8.0291590072e-07
     },
     "bob": {
       "reference": "23250.0",
-      "decrypted_raw": "23249.994571414187",
-      "abs_error": 0.005428585813,
-      "rel_error": 2.3348756184946237e-07
+      "decrypted_raw": "23249.9945502354",
+      "abs_error": 0.0054497646,
+      "rel_error": 2.3439847741935486e-07
     },
     "bob_client_decrypts_alice": "ditolak: ciphertext key mismatch",
-    "bob_secret_key_on_alice_ciphertext_raw": "-5707048715032.639",
-    "carol_compact_on_alice_ciphertext": "dimuat, hasil 3308485226664.882",
+    "bob_secret_key_on_alice_ciphertext_raw": "2461657163076.8975",
+    "carol_compact_on_alice_ciphertext": "dimuat, hasil 1911407432645.957",
     "cross_account_topup": {
       "status": 400,
       "body": {

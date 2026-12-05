@@ -8,9 +8,9 @@
     "Contoh acuan: StoreService dalam proses yang sama dengan harga dan aturan diskon dari spesifikasi."
   ],
   "diharapkan": "Tagihan, saldo, dan isi riwayat sesuai acuan dalam toleransi; ID pulih tepat; contoh acuan ≈ 22000 dan 78000.",
-  "aktual": "10 pembelian dan 10 entri riwayat sesuai acuan; ID pulih tepat; galat tagihan terbesar 2.433e-01 (compact). Contoh acuan → balanced: t̂=22000.0181, saldo=77999.9819, compact: t̂=22000.0858, saldo=77999.9142.",
+  "aktual": "10 pembelian dan 10 entri riwayat sesuai acuan; ID pulih tepat; galat tagihan terbesar 2.434e-01 (compact). Contoh acuan → balanced: t̂=22000.0180, saldo=77999.9820, compact: t̂=22000.0861, saldo=77999.9139.",
   "status": "LULUS",
-  "durasi_s": 5.47,
+  "durasi_s": 2.91,
   "data": {
     "purchases": [
       {
@@ -21,15 +21,15 @@
         "discount_id": 0,
         "total": {
           "reference": "50000",
-          "decrypted_raw": "50000.04025094694",
-          "abs_error": 0.04025094694,
-          "rel_error": 8.050189388e-07
+          "decrypted_raw": "50000.04025506543",
+          "abs_error": 0.04025506543,
+          "rel_error": 8.051013086e-07
         },
         "balance": {
           "reference": "450000",
-          "decrypted_raw": "449999.9597490533",
-          "abs_error": 0.0402509467,
-          "rel_error": 8.944654822222221e-08
+          "decrypted_raw": "449999.9597449336",
+          "abs_error": 0.0402550664,
+          "rel_error": 8.945570311111111e-08
         },
         "total_bound": 0.501,
         "balance_bound": 5.501,
@@ -43,15 +43,15 @@
         "discount_id": 1,
         "total": {
           "reference": "27000.0",
-          "decrypted_raw": "27000.02171862841",
-          "abs_error": 0.02171862841,
-          "rel_error": 8.043936448148148e-07
+          "decrypted_raw": "27000.021761763102",
+          "abs_error": 0.021761763102,
+          "rel_error": 8.059912259999999e-07
         },
         "balance": {
           "reference": "423000.0",
-          "decrypted_raw": "422999.9380304248",
-          "abs_error": 0.0619695752,
-          "rel_error": 1.465001777777778e-07
+          "decrypted_raw": "422999.9379831703",
+          "abs_error": 0.0620168297,
+          "rel_error": 1.466118905437352e-07
         },
         "total_bound": 0.271,
         "balance_bound": 5.771000000000001,
@@ -65,15 +65,15 @@
         "discount_id": 2,
         "total": {
           "reference": "31000",
-          "decrypted_raw": "31000.02893821001",
-          "abs_error": 0.02893821001,
-          "rel_error": 9.334906454838709e-07
+          "decrypted_raw": "31000.028976866186",
+          "abs_error": 0.028976866186,
+          "rel_error": 9.347376189032259e-07
         },
         "balance": {
           "reference": "392000.0",
-          "decrypted_raw": "391999.9090922149",
-          "abs_error": 0.0909077851,
-          "rel_error": 2.3190761505102041e-07
+          "decrypted_raw": "391999.90900630417",
+          "abs_error": 0.09099369583,
+          "rel_error": 2.3212677507653062e-07
         },
         "total_bound": 0.311,
         "balance_bound": 6.081,
@@ -87,15 +87,15 @@
         "discount_id": 3,
         "total": {
           "reference": "51125.000",
-          "decrypted_raw": "51125.04273326036",
-          "abs_error": 0.04273326036,
-          "rel_error": 8.358583933496332e-07
+          "decrypted_raw": "51125.04276473206",
+          "abs_error": 0.04276473206,
+          "rel_error": 8.364739767237164e-07
         },
         "balance": {
           "reference": "340875.000",
-          "decrypted_raw": "340874.86635895446",
-          "abs_error": 0.13364104554,
-          "rel_error": 3.920529388778878e-07
+          "decrypted_raw": "340874.8662415721",
+          "abs_error": 0.1337584279,
+          "rel_error": 3.9239729490282364e-07
         },
         "total_bound": 0.5122500000000001,
         "balance_bound": 6.592250000000001,
@@ -109,15 +109,15 @@
         "discount_id": 3,
         "total": {
           "reference": "61750.00",
-          "decrypted_raw": "61750.051262951725",
-          "abs_error": 0.051262951725,
-          "rel_error": 8.301692587044535e-07
+          "decrypted_raw": "61750.05107582795",
+          "abs_error": 0.05107582795,
+          "rel_error": 8.271389141700405e-07
         },
         "balance": {
           "reference": "279125.000",
-          "decrypted_raw": "279124.8150960029",
-          "abs_error": 0.1849039971,
-          "rel_error": 6.62441548051948e-07
+          "decrypted_raw": "279124.8151657441",
+          "abs_error": 0.1848342559,
+          "rel_error": 6.621916915360501e-07
         },
         "total_bound": 0.6185,
         "balance_bound": 7.2097500000000005,
@@ -131,15 +131,15 @@
         "discount_id": 0,
         "total": {
           "reference": "50000",
-          "decrypted_raw": "50000.1911460759",
-          "abs_error": 0.1911460759,
-          "rel_error": 3.822921518e-06
+          "decrypted_raw": "50000.19067968391",
+          "abs_error": 0.19067968391,
+          "rel_error": 3.8135936782e-06
         },
         "balance": {
           "reference": "450000",
-          "decrypted_raw": "449999.8088539284",
-          "abs_error": 0.1911460716,
-          "rel_error": 4.24769048e-07
+          "decrypted_raw": "449999.80932031636",
+          "abs_error": 0.19067968364,
+          "rel_error": 4.237326303111111e-07
         },
         "total_bound": 0.501,
         "balance_bound": 5.501,
@@ -153,15 +153,15 @@
         "discount_id": 1,
         "total": {
           "reference": "27000.0",
-          "decrypted_raw": "27000.102868340524",
-          "abs_error": 0.102868340524,
-          "rel_error": 3.8099385379259257e-06
+          "decrypted_raw": "27000.10310504527",
+          "abs_error": 0.10310504527,
+          "rel_error": 3.81870538037037e-06
         },
         "balance": {
           "reference": "423000.0",
-          "decrypted_raw": "422999.70598558796",
-          "abs_error": 0.29401441204,
-          "rel_error": 6.950695320094563e-07
+          "decrypted_raw": "422999.7062152711",
+          "abs_error": 0.2937847289,
+          "rel_error": 6.945265458628842e-07
         },
         "total_bound": 0.271,
         "balance_bound": 5.771000000000001,
@@ -175,15 +175,15 @@
         "discount_id": 2,
         "total": {
           "reference": "31000",
-          "decrypted_raw": "31000.137607626923",
-          "abs_error": 0.137607626923,
-          "rel_error": 4.4389557071935484e-06
+          "decrypted_raw": "31000.137477023716",
+          "abs_error": 0.137477023716,
+          "rel_error": 4.43474270051613e-06
         },
         "balance": {
           "reference": "392000.0",
-          "decrypted_raw": "391999.56837796106",
-          "abs_error": 0.43162203894,
-          "rel_error": 1.1010766299489797e-06
+          "decrypted_raw": "391999.56873824744",
+          "abs_error": 0.43126175256,
+          "rel_error": 1.1001575320408164e-06
         },
         "total_bound": 0.311,
         "balance_bound": 6.081,
@@ -197,15 +197,15 @@
         "discount_id": 3,
         "total": {
           "reference": "51125.000",
-          "decrypted_raw": "51125.20271277335",
-          "abs_error": 0.20271277335,
-          "rel_error": 3.965042021515892e-06
+          "decrypted_raw": "51125.20279959583",
+          "abs_error": 0.20279959583,
+          "rel_error": 3.966740260733496e-06
         },
         "balance": {
           "reference": "340875.000",
-          "decrypted_raw": "340874.3656651876",
-          "abs_error": 0.6343348124,
-          "rel_error": 1.8609015398606528e-06
+          "decrypted_raw": "340874.3659386515",
+          "abs_error": 0.6340613485,
+          "rel_error": 1.8600992988632195e-06
         },
         "total_bound": 0.5122500000000001,
         "balance_bound": 6.592250000000001,
@@ -219,15 +219,15 @@
         "discount_id": 3,
         "total": {
           "reference": "61750.00",
-          "decrypted_raw": "61750.24327625691",
-          "abs_error": 0.24327625691,
-          "rel_error": 3.939696468178138e-06
+          "decrypted_raw": "61750.24335988297",
+          "abs_error": 0.24335988297,
+          "rel_error": 3.941050736356275e-06
         },
         "balance": {
           "reference": "279125.000",
-          "decrypted_raw": "279124.1223889307",
-          "abs_error": 0.8776110693,
-          "rel_error": 3.144150718495298e-06
+          "decrypted_raw": "279124.1225787686",
+          "abs_error": 0.8774212314,
+          "rel_error": 3.143470600626959e-06
         },
         "total_bound": 0.6185,
         "balance_bound": 7.2097500000000005,
@@ -239,150 +239,150 @@
         "profile": "balanced",
         "id": 20,
         "product_id": 1,
-        "quantity_raw": "2.000000001653572",
+        "quantity_raw": "2.0000000022831284",
         "discount_id": 0,
         "total": {
           "reference": "50000",
-          "decrypted_raw": "50000.04025094694",
-          "abs_error": 0.04025094694,
-          "rel_error": 8.050189388e-07
+          "decrypted_raw": "50000.04025506543",
+          "abs_error": 0.04025506543,
+          "rel_error": 8.051013086e-07
         },
-        "metadata_preview": "1AzdfW+xpzqZDI5zDkkegDMMulzavEoa/gXP2C/ucqnTAoBO…",
+        "metadata_preview": "7hgWBoMuCJO462CIiyEFrwQl+NciRQ0kw7Ck39pqAYWpxoeR…",
         "pass": true
       },
       {
         "profile": "balanced",
         "id": 21,
         "product_id": 2,
-        "quantity_raw": "3.999999998765077",
+        "quantity_raw": "4.000000000976229",
         "discount_id": 1,
         "total": {
           "reference": "27000.0",
-          "decrypted_raw": "27000.02171862841",
-          "abs_error": 0.02171862841,
-          "rel_error": 8.043936448148148e-07
+          "decrypted_raw": "27000.021761763102",
+          "abs_error": 0.021761763102,
+          "rel_error": 8.059912259999999e-07
         },
-        "metadata_preview": "PnwDzGebNbLIeANuPWETVDeuASeIXgabhB4MlStVBOtzGQdT…",
+        "metadata_preview": "IT/N1ly6rQ3UaofSwHLXA6j/31sovK8CnAvlcOBYMQI0gpos…",
         "pass": true
       },
       {
         "profile": "balanced",
         "id": 22,
         "product_id": 3,
-        "quantity_raw": "2.9999999988796002",
+        "quantity_raw": "2.9999999985217296",
         "discount_id": 2,
         "total": {
           "reference": "31000",
-          "decrypted_raw": "31000.02893821001",
-          "abs_error": 0.02893821001,
-          "rel_error": 9.334906454838709e-07
+          "decrypted_raw": "31000.028976866186",
+          "abs_error": 0.028976866186,
+          "rel_error": 9.347376189032259e-07
         },
-        "metadata_preview": "BYOjsRB1wQ8KRv92EHBtAAsjs/kT3KYEC/mGUeez3KoGQVTE…",
+        "metadata_preview": "A+QWrfUDaVbJZQFIdASNCRNq/Vj+Do0/LkcZr+0GKAUlcW4l…",
         "pass": true
       },
       {
         "profile": "balanced",
         "id": 23,
         "product_id": 1,
-        "quantity_raw": "2.500000002477371",
+        "quantity_raw": "2.499999998657216",
         "discount_id": 3,
         "total": {
           "reference": "51125.000",
-          "decrypted_raw": "51125.04273326036",
-          "abs_error": 0.04273326036,
-          "rel_error": 8.358583933496332e-07
+          "decrypted_raw": "51125.04276473206",
+          "abs_error": 0.04276473206,
+          "rel_error": 8.364739767237164e-07
         },
-        "metadata_preview": "fj7RLKoO/0FMcRJl9gr+yvLsy2iQAuWvvW6VHF4IEQuuhaSO…",
+        "metadata_preview": "lA43zf+fFBuDANvb5YiT474FGEqobEvdjQJRhIe4eFm/BIfX…",
         "pass": true
       },
       {
         "profile": "balanced",
         "id": 24,
         "product_id": 2,
-        "quantity_raw": "10.000000000042576",
+        "quantity_raw": "10.000000001010612",
         "discount_id": 3,
         "total": {
           "reference": "61750.00",
-          "decrypted_raw": "61750.051262951725",
-          "abs_error": 0.051262951725,
-          "rel_error": 8.301692587044535e-07
+          "decrypted_raw": "61750.05107582795",
+          "abs_error": 0.05107582795,
+          "rel_error": 8.271389141700405e-07
         },
-        "metadata_preview": "oLwoA8dQAmELGpi5J2II61KhJzhiMQPa30geXGPICadjDcZD…",
+        "metadata_preview": "+oMwDEFHEHEGTJQBoAdKeQ+NsQlZjvJx58t8Av4hE2c822kM…",
         "pass": true
       },
       {
         "profile": "compact",
         "id": 26,
         "product_id": 1,
-        "quantity_raw": "2.0000000015120887",
+        "quantity_raw": "2.00000000546495",
         "discount_id": 0,
         "total": {
           "reference": "50000",
-          "decrypted_raw": "50000.1911460759",
-          "abs_error": 0.1911460759,
-          "rel_error": 3.822921518e-06
+          "decrypted_raw": "50000.19067968391",
+          "abs_error": 0.19067968391,
+          "rel_error": 3.8135936782e-06
         },
-        "metadata_preview": "stqmnQwzk+/LIT4/AsHh0l8KatsGqTxGwbff/g75eN0462iA…",
+        "metadata_preview": "QcxdwTjGkQzhx3ws1pVjCw0Wr+OHDw4E3aaIJBRVaQkOUA47…",
         "pass": true
       },
       {
         "profile": "compact",
         "id": 27,
         "product_id": 2,
-        "quantity_raw": "4.000000001100276",
+        "quantity_raw": "4.000000001427128",
         "discount_id": 1,
         "total": {
           "reference": "27000.0",
-          "decrypted_raw": "27000.102868340524",
-          "abs_error": 0.102868340524,
-          "rel_error": 3.8099385379259257e-06
+          "decrypted_raw": "27000.10310504527",
+          "abs_error": 0.10310504527,
+          "rel_error": 3.81870538037037e-06
         },
-        "metadata_preview": "M4cIE6g0yy9vhQzYHRSQJbg9Btv0/IPOcuEH/LFvjdVzUg+z…",
+        "metadata_preview": "Ub8Bk345bSGBWwgEj/VmFi2FDhdrHBsVaUIFZMurG8ZkfgqY…",
         "pass": true
       },
       {
         "profile": "compact",
         "id": 28,
         "product_id": 3,
-        "quantity_raw": "3.0000000012757218",
+        "quantity_raw": "2.999999995051976",
         "discount_id": 2,
         "total": {
           "reference": "31000",
-          "decrypted_raw": "31000.137607626923",
-          "abs_error": 0.137607626923,
-          "rel_error": 4.4389557071935484e-06
+          "decrypted_raw": "31000.137477023716",
+          "abs_error": 0.137477023716,
+          "rel_error": 4.43474270051613e-06
         },
-        "metadata_preview": "PQPowGbJKwW3AKWxcCsdCIgHpqzN7HcYKQhnjuiV+PO5C58f…",
+        "metadata_preview": "PA+juWizFlNZDX6byXTFVZ8BxSCWt1WPCQzkoQ6LxBT5DeXp…",
         "pass": true
       },
       {
         "profile": "compact",
         "id": 29,
         "product_id": 1,
-        "quantity_raw": "2.499999995325616",
+        "quantity_raw": "2.4999999972672677",
         "discount_id": 3,
         "total": {
           "reference": "51125.000",
-          "decrypted_raw": "51125.20271277335",
-          "abs_error": 0.20271277335,
-          "rel_error": 3.965042021515892e-06
+          "decrypted_raw": "51125.20279959583",
+          "abs_error": 0.20279959583,
+          "rel_error": 3.966740260733496e-06
         },
-        "metadata_preview": "LAIPD/gjvAsfdA5TvlmDGURLDnAAwqlR7C4FcOlKMLy9+Az/…",
+        "metadata_preview": "UbGRAFIvel/ygMYDr1VJp4sc0QsWcqNh1FmACvnw8rTQhN8I…",
         "pass": true
       },
       {
         "profile": "compact",
         "id": 30,
         "product_id": 2,
-        "quantity_raw": "10.0000000153542",
+        "quantity_raw": "9.999999993212256",
         "discount_id": 3,
         "total": {
           "reference": "61750.00",
-          "decrypted_raw": "61750.24327625691",
-          "abs_error": 0.24327625691,
-          "rel_error": 3.939696468178138e-06
+          "decrypted_raw": "61750.24335988297",
+          "abs_error": 0.24335988297,
+          "rel_error": 3.941050736356275e-06
         },
-        "metadata_preview": "bX81Hb4D/wb/vLP2ughQF7FmNSpcAA6yIv15H2kIMBz/2Jg8…",
+        "metadata_preview": "JZw3CEv6H2kAJZgANWsP9X7DfwA//z6U1AJnAkZHizyvb0UG…",
         "pass": true
       }
     ],
@@ -391,15 +391,15 @@
         "profile": "balanced",
         "total": {
           "reference": "22000",
-          "decrypted_raw": "22000.018071924223",
-          "abs_error": 0.018071924223,
-          "rel_error": 8.214511010454545e-07
+          "decrypted_raw": "22000.01802660337",
+          "abs_error": 0.01802660337,
+          "rel_error": 8.193910622727274e-07
         },
         "balance": {
           "reference": "78000",
-          "decrypted_raw": "77999.98192807622",
-          "abs_error": 0.01807192378,
-          "rel_error": 2.316913305128205e-07
+          "decrypted_raw": "77999.98197339536",
+          "abs_error": 0.01802660464,
+          "rel_error": 2.311103158974359e-07
         },
         "pass": true
       },
@@ -407,15 +407,15 @@
         "profile": "compact",
         "total": {
           "reference": "22000",
-          "decrypted_raw": "22000.08575534992",
-          "abs_error": 0.08575534992,
-          "rel_error": 3.897970450909091e-06
+          "decrypted_raw": "22000.086113618374",
+          "abs_error": 0.086113618374,
+          "rel_error": 3.9142553806363634e-06
         },
         "balance": {
           "reference": "78000",
-          "decrypted_raw": "77999.91424466172",
-          "abs_error": 0.08575533828,
-          "rel_error": 1.0994274138461538e-06
+          "decrypted_raw": "77999.91388637599",
+          "abs_error": 0.08611362401,
+          "rel_error": 1.1040208206410257e-06
         },
         "pass": true
       }

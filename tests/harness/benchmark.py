@@ -70,7 +70,7 @@ DESCRIPTIONS = {
     "server.mult2_auto": "Mult subtotal × (1 − d) (TenSEAL: mod switch operand + multiply + relinearize + rescale)",
     "server.sub_fixed": "Sub potongan tetap (auto mod switch + penyelarasan skala)",
     "server.sub_balance": "Sub saldo − tagihan (auto mod switch)",
-    "server.transact_eval": "seluruh evaluasi Transact (3 enkripsi server, 2 Mult, 2 Sub) tanpa DB dan jaringan",
+    "server.transact_eval": "3 enkripsi katalog, 2 Mult dan 2 Sub atas ciphertext saldo dan kuantitas yang sudah disiapkan",
     "seal.multiply_l3": "SEAL Evaluator.multiply pada level 3 (tanpa relin/rescale)",
     "seal.relinearize_l3": "SEAL relinearize_inplace pada level 3",
     "seal.rescale_l3": "SEAL rescale_to_next_inplace dari level 3",
@@ -150,19 +150,19 @@ def bench_crypto(rec: Recorder, params, adapter: TenSEALAdapter) -> dict[str, An
     enc = lambda value: adapter.encrypt(value, key)  # noqa: E731
     balance0 = enc(INITIAL_BALANCE)
 
-    def transact_eval(balance):
+    def transact_eval(balance, quantity):
         price, factor, fixed = enc(PRICE), enc(1 - RATE), enc(FIXED)
-        total = adapter.subtract(adapter.multiply(adapter.multiply(price, enc(QUANTITY)), factor), fixed)
+        total = adapter.subtract(adapter.multiply(adapter.multiply(price, quantity), factor), fixed)
         return total, adapter.subtract(balance, total)
 
-    total, balance_after = transact_eval(balance0)
+    total, balance_after = transact_eval(balance0, enc(QUANTITY))
     rec.measure("client.decrypt_after_transact", lambda _: balance_after.vector.decrypt(local.secret_key()))
     rec.measure("server.deserialize", lambda _: adapter.deserialize(fresh_b64, key))
     # Operands are rebuilt outside the timed region because auto mod switching may
     # change an operand in place.
     rec.measure("server.topup_add", lambda ops: adapter.add(*ops), lambda: (enc(INITIAL_BALANCE), enc(TOPUP_AMOUNT)))
     rec.measure("server.topup_add_modswitch", lambda ops: adapter.add(*ops),
-                lambda: (transact_eval(enc(INITIAL_BALANCE))[1], enc(TOPUP_AMOUNT)))
+                lambda: (transact_eval(enc(INITIAL_BALANCE), enc(QUANTITY))[1], enc(TOPUP_AMOUNT)))
     rec.measure("server.encrypt_price", lambda _: enc(PRICE))
     rec.measure("server.encrypt_factor", lambda _: enc(1 - RATE))
     rec.measure("server.encrypt_fixed", lambda _: enc(FIXED))
@@ -171,8 +171,10 @@ def bench_crypto(rec: Recorder, params, adapter: TenSEALAdapter) -> dict[str, An
                 lambda: (adapter.multiply(enc(PRICE), enc(QUANTITY)), enc(1 - RATE)))
     rec.measure("server.sub_fixed", lambda ops: adapter.subtract(*ops),
                 lambda: (adapter.multiply(adapter.multiply(enc(PRICE), enc(QUANTITY)), enc(1 - RATE)), enc(FIXED)))
-    rec.measure("server.sub_balance", lambda ops: adapter.subtract(*ops), lambda: (enc(INITIAL_BALANCE), transact_eval(enc(0))[0]))
-    rec.measure("server.transact_eval", transact_eval, lambda: enc(INITIAL_BALANCE))
+    rec.measure("server.sub_balance", lambda ops: adapter.subtract(*ops),
+                lambda: (enc(INITIAL_BALANCE), transact_eval(enc(0), enc(QUANTITY))[0]))
+    rec.measure("server.transact_eval", lambda ops: transact_eval(*ops),
+                lambda: (enc(INITIAL_BALANCE), enc(QUANTITY)))
 
     # SEAL-level breakdown of one Mult (multiply / relinearize / rescale separately).
     full = full_context(params)

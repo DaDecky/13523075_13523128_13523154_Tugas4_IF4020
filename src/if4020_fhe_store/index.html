@@ -134,7 +134,8 @@
       maximumFractionDigits: 2,
     });
     const quantityFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 6 });
-    const amount = (value) => amountFormat.format(Math.abs(value) < 0.005 ? 0 : value);
+    const roundToZeroThreshold = 0.005;
+    const amount = (value) => amountFormat.format(Math.abs(value) < roundToZeroThreshold ? 0 : value);
     let catalog = { products: {}, discounts: {} };
     let busy = false;
 
@@ -175,12 +176,18 @@
       });
     }
 
-    function showBalance(balance) {
+    function showBalance(balance, message = "") {
       byId("balance-value").textContent = amount(balance.value);
-      const negative = balance.value <= -0.005;
+      const negative = balance.value < 0;
       byId("balance-value").classList.toggle("negative", negative);
       byId("balance-preview").textContent = balance.preview;
-      if (negative) status("Saldo kini negatif.");
+      const messages = [message];
+      if (negative) {
+        messages.push(balance.value > -roundToZeroThreshold
+          ? "Hasil dekripsi negatif dan dibulatkan ke Rp0,00."
+          : "Saldo kini negatif.");
+      }
+      status(messages.filter(Boolean).join(" "));
     }
 
     function clearHistory() {
@@ -199,15 +206,14 @@
 
     bind("activation", "submit", async () => {
       const response = await request("/activate", { profile: byId("profile").value });
-      showBalance(await response.json());
-      status("Akun aktif. Kunci tersimpan di perangkat ini.");
+      showBalance(await response.json(), "Akun aktif. Kunci tersimpan di perangkat ini.");
     });
     bind("balance", "click", async () => showBalance(await (await request("/balance", {})).json()));
     bind("topup", "submit", async () => {
-      showBalance(await (await request("/topup", { amount: byId("amount").valueAsNumber })).json());
+      const response = await request("/topup", { amount: byId("amount").valueAsNumber });
+      showBalance(await response.json(), "Topup berhasil.");
       byId("topup").reset();
       clearHistory();
-      status("Topup berhasil.");
     });
     bind("purchase", "submit", async () => {
       const response = await request("/transact", {
@@ -216,14 +222,11 @@
         discount_id: Number(byId("discount").value),
       });
       const result = await response.json();
-      showBalance(result.balance);
+      showBalance(result.balance, "Pembelian berhasil.");
       byId("total-value").textContent = "Tagihan " + amount(result.total.value);
       byId("total-preview").textContent = result.total.preview;
       byId("total").hidden = false;
       clearHistory();
-      status(result.balance.value <= -0.005
-        ? "Pembelian berhasil. Saldo kini negatif."
-        : "Pembelian berhasil.");
     });
 
     function cell(row, value, preview) {

@@ -11,7 +11,7 @@
   "diharapkan": "Dua perkalian berhasil dalam toleransi; perkalian ketiga ditolak pustaka atau galatnya melampaui toleransi.",
   "aktual": "balanced: 2 perkalian dalam toleransi (chain 3→1); perkalian ke-3 ditolak (ValueError: scale out of bounds); compact: 2 perkalian dalam toleransi (chain 3→1); perkalian ke-3 TIDAK ditolak tetapi hasil rusak (ŷ=-8.447e+05, acuan 1.9965); perkalian ke-4 ditolak (ValueError: scale out of bounds)",
   "status": "LULUS",
-  "durasi_s": 0.45,
+  "durasi_s": 0.24,
   "data": {
     "balanced": {
       "coeff_mod_bit_sizes": [
@@ -34,9 +34,9 @@
           ],
           "log2_scale": 40.0,
           "reference": "1.5",
-          "decrypted_raw": "1.499999999812245",
-          "abs_error": 1.87755e-10,
-          "rel_error": 1.2517e-10
+          "decrypted_raw": "1.4999999993220474",
+          "abs_error": 6.779526e-10,
+          "rel_error": 4.519684e-10
         },
         {
           "multiplications": 1,
@@ -48,9 +48,9 @@
           ],
           "log2_scale": 40.0,
           "reference": "1.65",
-          "decrypted_raw": "1.650000219794617",
-          "abs_error": 2.19794617e-07,
-          "rel_error": 1.3320885878787879e-07,
+          "decrypted_raw": "1.6500002206831588",
+          "abs_error": 2.206831588e-07,
+          "rel_error": 1.3374736896969697e-07,
           "within_tolerance": true
         },
         {
@@ -62,9 +62,9 @@
           ],
           "log2_scale": 40.0,
           "reference": "1.815",
-          "decrypted_raw": "1.8150014561392291",
-          "abs_error": 1.4561392291e-06,
-          "rel_error": 8.022805669972453e-07,
+          "decrypted_raw": "1.8150014606669376",
+          "abs_error": 1.4606669376e-06,
+          "rel_error": 8.04775172231405e-07,
           "within_tolerance": true
         },
         {
@@ -78,17 +78,17 @@
           "multiplications": 1,
           "log2_scale": 80.0,
           "reference": "1.65",
-          "decrypted_raw": "1.6500000040841296",
-          "abs_error": 4.0841296e-09,
-          "rel_error": 2.475230060606061e-09
+          "decrypted_raw": "1.6499999998639734",
+          "abs_error": 1.360266e-10,
+          "rel_error": 8.244036363636364e-11
         },
         {
           "multiplications": 2,
           "log2_scale": 120.0,
           "reference": "1.815",
-          "decrypted_raw": "1.815000009170749",
-          "abs_error": 9.170749e-09,
-          "rel_error": 5.052754269972451e-09
+          "decrypted_raw": "1.8149999999978852",
+          "abs_error": 2.1148e-12,
+          "rel_error": 1.1651790633608815e-12
         },
         {
           "multiplications": 3,
@@ -125,9 +125,9 @@
           ],
           "log2_scale": 38.0,
           "reference": "1.5",
-          "decrypted_raw": "1.4999999952856762",
-          "abs_error": 4.7143238e-09,
-          "rel_error": 3.1428825333333333e-09
+          "decrypted_raw": "1.5000000000085982",
+          "abs_error": 8.5982e-12,
+          "rel_error": 5.732133333333333e-12
         },
         {
           "multiplications": 1,
@@ -139,9 +139,9 @@
           ],
           "log2_scale": 38.0,
           "reference": "1.65",
-          "decrypted_raw": "1.6500020660300017",
-          "abs_error": 2.0660300017e-06,
-          "rel_error": 1.252139394969697e-06,
+          "decrypted_raw": "1.65000205605725",
+          "abs_error": 2.05605725e-06,
+          "rel_error": 1.246095303030303e-06,
           "within_tolerance": true
         },
         {
@@ -153,9 +153,9 @@
           ],
           "log2_scale": 38.0,
           "reference": "1.815",
-          "decrypted_raw": "1.8150069239660531",
-          "abs_error": 6.9239660531e-06,
-          "rel_error": 3.814857329531681e-06,
+          "decrypted_raw": "1.815006940649512",
+          "abs_error": 6.940649512e-06,
+          "rel_error": 3.8240493179063365e-06,
           "within_tolerance": true
         },
         {
@@ -166,9 +166,9 @@
           ],
           "log2_scale": 38.0,
           "reference": "1.9965",
-          "decrypted_raw": "-844740.5033133047",
-          "abs_error": 844742.4998133047,
-          "rel_error": 423111.6953735561,
+          "decrypted_raw": "-844740.461462826",
+          "abs_error": 844742.457962826,
+          "rel_error": 423111.6744116334,
           "within_tolerance": false
         },
         {
@@ -182,25 +182,25 @@
           "multiplications": 1,
           "log2_scale": 76.0,
           "reference": "1.65",
-          "decrypted_raw": "1.6500000044895968",
-          "abs_error": 4.4895968e-09,
-          "rel_error": 2.7209677575757577e-09
+          "decrypted_raw": "1.6500000063481528",
+          "abs_error": 6.3481528e-09,
+          "rel_error": 3.847365333333333e-09
         },
         {
           "multiplications": 2,
           "log2_scale": 114.0,
           "reference": "1.815",
-          "decrypted_raw": "1.815000007773722",
-          "abs_error": 7.773722e-09,
-          "rel_error": 4.283042424242424e-09
+          "decrypted_raw": "1.8149999996760888",
+          "abs_error": 3.239112e-10,
+          "rel_error": 1.7846347107438017e-10
         },
         {
           "multiplications": 3,
           "log2_scale": 152.0,
           "reference": "1.9965",
-          "decrypted_raw": "-0.503505713507757",
-          "abs_error": 2.500005713507757,
-          "rel_error": 1.252194196597925
+          "decrypted_raw": "-0.5035057111298062",
+          "abs_error": 2.5000057111298064,
+          "rel_error": 1.2521941954068652
         }
       ],
       "transact_bill_level": {

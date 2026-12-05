@@ -9,9 +9,9 @@
     "Manipulasi homomorfik: tambahkan Enc_pk(1000000) ke ciphertext topup lalu kirim ke akun terpisah."
   ],
   "diharapkan": "Semua muatan rusak → HTTP 400 tanpa perubahan data. Ciphertext manipulasi yang masih valid diterima server (CKKS tanpa autentikasi).",
-  "aktual": "24/24 muatan rusak → HTTP 400 tanpa perubahan data. Balik 1 byte: 23/40 posisi masih dapat dimuat; server menerima salah satunya (HTTP 200, saldo -1.0119211365972325e+36 vs acuan 5000). Manipulasi homomorfik diterima (HTTP 200); saldo terdekripsi 1001000.00, bukan 1000.",
+  "aktual": "24/24 muatan rusak → HTTP 400 tanpa perubahan data. Balik 1 byte: 15/40 posisi masih dapat dimuat; server menerima salah satunya (HTTP 200, saldo 6.186680447555501e+36 vs acuan 5000). Manipulasi homomorfik diterima (HTTP 200); saldo terdekripsi 1001000.00, bukan 1000.",
   "status": "LULUS",
-  "durasi_s": 5.47,
+  "durasi_s": 2.93,
   "data": {
     "invalid_payloads": [
       {
@@ -214,211 +214,211 @@
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 9738,
-        "loadable": true,
-        "decrypted": "-3.728233691954077e+36"
-      },
-      {
-        "offset": 19476,
+        "offset": 9740,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 29214,
+        "offset": 19481,
         "loadable": true,
-        "decrypted": "-2.799611607284094e+36"
+        "decrypted": "7.991504238052852e+36"
       },
       {
-        "offset": 38953,
+        "offset": 29222,
         "loadable": true,
-        "decrypted": "-3.5039882007008774e+36"
+        "decrypted": "-3.680006688860067e+36"
       },
       {
-        "offset": 48691,
+        "offset": 38963,
         "loadable": true,
-        "decrypted": "5.6745407954162996e+35"
+        "decrypted": "-2.3028684867960626e+36"
       },
       {
-        "offset": 58429,
+        "offset": 48704,
         "loadable": true,
-        "decrypted": "-2.1509366863069773e+35"
+        "decrypted": "5.371621982269695e+36"
       },
       {
-        "offset": 68167,
+        "offset": 58445,
         "loadable": true,
-        "decrypted": "-2.82345288914981e+36"
+        "decrypted": "-5.814800980157739e+36"
       },
       {
-        "offset": 77906,
+        "offset": 68186,
+        "loadable": true,
+        "decrypted": "1.4171932082106226e+36"
+      },
+      {
+        "offset": 77927,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 87644,
+        "offset": 87668,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 97382,
+        "offset": 97409,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 107120,
+        "offset": 107150,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 116859,
+        "offset": 116891,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 126597,
-        "loadable": true,
-        "decrypted": "4.132011842082166e+36"
-      },
-      {
-        "offset": 136335,
+        "offset": 126632,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 146073,
-        "loadable": true,
-        "decrypted": "4.79806575243452e+36"
-      },
-      {
-        "offset": 155812,
-        "loadable": true,
-        "decrypted": "-5.515716513553699e+35"
-      },
-      {
-        "offset": 165550,
+        "offset": 136373,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 175288,
-        "loadable": true,
-        "decrypted": "7.722426235494381e+34"
-      },
-      {
-        "offset": 185026,
-        "loadable": true,
-        "decrypted": "-3.154729588016225e+36"
-      },
-      {
-        "offset": 194765,
-        "loadable": true,
-        "decrypted": "7.181830345981301e+36"
-      },
-      {
-        "offset": 204503,
-        "loadable": true,
-        "decrypted": "-7.643048712670182e+36"
-      },
-      {
-        "offset": 214241,
-        "loadable": true,
-        "decrypted": "-5.311434243479101e+36"
-      },
-      {
-        "offset": 223979,
-        "loadable": true,
-        "decrypted": "2.974424696497991e+36"
-      },
-      {
-        "offset": 233718,
-        "loadable": true,
-        "decrypted": "-4.5310405782875366e+36"
-      },
-      {
-        "offset": 243456,
+        "offset": 146114,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 253194,
-        "loadable": true,
-        "decrypted": "-3.453878272227241e+36"
-      },
-      {
-        "offset": 262932,
-        "loadable": true,
-        "decrypted": "-1.2505564808288187e+36"
-      },
-      {
-        "offset": 272671,
+        "offset": 155855,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 282409,
+        "offset": 165596,
         "loadable": false,
         "error": "FHEError: invalid TenSEAL ciphertext"
       },
       {
-        "offset": 292147,
+        "offset": 175337,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 185078,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 194819,
         "loadable": true,
-        "decrypted": "-1.3953279663768216e+36"
+        "decrypted": "1.341869668346029e+36"
       },
       {
-        "offset": 301885,
+        "offset": 204560,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 214301,
         "loadable": true,
-        "decrypted": "-2.5719098429383364e+36"
+        "decrypted": "2.709942277990085e+36"
       },
       {
-        "offset": 311624,
+        "offset": 224042,
         "loadable": true,
-        "decrypted": "8.967211889002105e+35"
+        "decrypted": "-2.464042101770931e+36"
       },
       {
-        "offset": 321362,
+        "offset": 233783,
         "loadable": true,
-        "decrypted": "3.540328609561522e+36"
+        "decrypted": "-3.284883827974634e+36"
       },
       {
-        "offset": 331100,
-        "loadable": false,
-        "error": "FHEError: invalid TenSEAL ciphertext"
-      },
-      {
-        "offset": 340838,
-        "loadable": false,
-        "error": "FHEError: invalid TenSEAL ciphertext"
-      },
-      {
-        "offset": 350577,
-        "loadable": false,
-        "error": "FHEError: invalid TenSEAL ciphertext"
-      },
-      {
-        "offset": 360315,
-        "loadable": false,
-        "error": "FHEError: invalid TenSEAL ciphertext"
-      },
-      {
-        "offset": 370053,
-        "loadable": false,
-        "error": "FHEError: invalid TenSEAL ciphertext"
-      },
-      {
-        "offset": 379792,
+        "offset": 243524,
         "loadable": true,
-        "decrypted": "4999.999999999902"
+        "decrypted": "-2.6125451830583328e+36"
+      },
+      {
+        "offset": 253265,
+        "loadable": true,
+        "decrypted": "2.84243650115071e+35"
+      },
+      {
+        "offset": 263006,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 272747,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 282488,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 292229,
+        "loadable": true,
+        "decrypted": "2.665474403263417e+36"
+      },
+      {
+        "offset": 301970,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 311711,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 321452,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 331193,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 340934,
+        "loadable": true,
+        "decrypted": "-4.423939069544304e+36"
+      },
+      {
+        "offset": 350675,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 360416,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 370157,
+        "loadable": false,
+        "error": "FHEError: invalid TenSEAL ciphertext"
+      },
+      {
+        "offset": 379898,
+        "loadable": true,
+        "decrypted": "5000.000000000395"
       }
     ],
     "byte_flip_sent_to_server": {
       "status": 200,
-      "balance_after": "-1.0119211365972325e+36",
+      "balance_after": "6.186680447555501e+36",
       "reference": "5000"
     },
     "homomorphic_tamper": {
       "client_sent": "Enc(1000)",
       "server_received": "Enc(1000) ⊕ Enc_pk(1000000)",
       "status": 200,
-      "balance_after": "1000999.9999999941"
+      "balance_after": "1000999.9999999983"
     }
   }
 }

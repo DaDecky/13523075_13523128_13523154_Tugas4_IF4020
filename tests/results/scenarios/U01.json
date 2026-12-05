@@ -9,16 +9,16 @@
     "Periksa konteks tersimpan di server tidak memuat secret key."
   ],
   "diharapkan": "Saldo hasil dekripsi |ŷ| ≤ 0.001; muatan aktivasi dan basis data tanpa secret key.",
-  "aktual": "balanced: ŷ=1.630e-10; compact: ŷ=6.621e-09; secret key tidak terkirim dan tidak tersimpan di server.",
+  "aktual": "balanced: ŷ=-1.200e-10; compact: ŷ=2.164e-09; secret key tidak terkirim dan tidak tersimpan di server.",
   "status": "LULUS",
-  "durasi_s": 1.17,
+  "durasi_s": 0.67,
   "data": {
     "rows": [
       {
         "profile": "balanced",
         "reference": "0",
-        "decrypted_raw": "1.629907450714326e-10",
-        "abs_error": 1.629907450714326e-10,
+        "decrypted_raw": "-1.1998980866641673e-10",
+        "abs_error": 1.1998980866641673e-10,
         "rel_error": null,
         "tolerance": 0.001,
         "secret_key_in_activate_payload": false,
@@ -30,8 +30,8 @@
       {
         "profile": "compact",
         "reference": "0",
-        "decrypted_raw": "6.620750184426512e-09",
-        "abs_error": 6.620750184426512e-09,
+        "decrypted_raw": "2.1635128992170316e-09",
+        "abs_error": 2.1635128992170316e-09,
         "rel_error": null,
         "tolerance": 0.001,
         "secret_key_in_activate_payload": false,

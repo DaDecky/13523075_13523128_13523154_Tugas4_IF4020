@@ -10,24 +10,24 @@
     "Ulangi dengan rk dari profil lain (parameter berbeda)."
   ],
   "diharapkan": "rk_A menghasilkan ≈22000; rk_B tidak ditolak tetapi hasil tidak sesuai acuan; rk dengan parameter berbeda ditolak pustaka.",
-  "aktual": "balanced: rk_A → 22000.0004; rk_B tidak ditolak, hasil -1.615e+12; rk profil lain ditolak; compact: rk_A → 22000.0018; rk_B tidak ditolak, hasil 1.803e+13; rk profil lain ditolak",
+  "aktual": "balanced: rk_A → 22000.0005; rk_B tidak ditolak, hasil 1.870e+12; rk profil lain ditolak; compact: rk_A → 22000.0020; rk_B tidak ditolak, hasil -5.412e+11; rk profil lain ditolak",
   "status": "LULUS",
-  "durasi_s": 0.56,
+  "durasi_s": 0.28,
   "data": {
     "balanced": {
       "rk_own": {
         "library_error": null,
         "reference": "22000",
-        "decrypted_raw": "22000.000365626907",
-        "abs_error": 0.000365626907,
-        "rel_error": 1.6619404863636363e-08
+        "decrypted_raw": "22000.000466998023",
+        "abs_error": 0.000466998023,
+        "rel_error": 2.1227182863636365e-08
       },
       "rk_other_keypair_same_params": {
         "library_error": null,
         "reference": "22000",
-        "decrypted_raw": "-1614788439312.7568",
-        "abs_error": 1614788461312.7568,
-        "rel_error": 73399475.51421621
+        "decrypted_raw": "1870354076207.824",
+        "abs_error": 1870354054207.824,
+        "rel_error": 85016093.3730829
       },
       "rk_from_compact_profile": {
         "library_error": "ValueError: relin_keys is not valid for encryption parameters"
@@ -38,16 +38,16 @@
       "rk_own": {
         "library_error": null,
         "reference": "22000",
-        "decrypted_raw": "22000.00176942994",
-        "abs_error": 0.00176942994,
-        "rel_error": 8.042863363636364e-08
+        "decrypted_raw": "22000.002012333112",
+        "abs_error": 0.002012333112,
+        "rel_error": 9.14696869090909e-08
       },
       "rk_other_keypair_same_params": {
         "library_error": null,
         "reference": "22000",
-        "decrypted_raw": "18029659856351.97",
-        "abs_error": 18029659834351.97,
-        "rel_error": 819529992.470544
+        "decrypted_raw": "-541207350203.0762",
+        "abs_error": 541207372203.0762,
+        "rel_error": 24600335.100139827
       },
       "rk_from_balanced_profile": {
         "library_error": "ValueError: relin_keys is not valid for encryption parameters"

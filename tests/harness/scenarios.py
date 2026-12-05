@@ -41,7 +41,6 @@ from if4020_fhe_store.service import StoreService  # noqa: E402
 from if4020_fhe_store.tenseal_backend import TenSEALAdapter  # noqa: E402
 
 OUT = RESULTS / "scenarios"
-GUI_NEGATIVE_THRESHOLD = -0.005  # index.html marks balance.value <= -0.005 as negative
 
 SCENARIOS: dict[str, dict[str, Any]] = {}
 
@@ -387,7 +386,7 @@ def u05(ctx: Context):
     "U06", "Saldo tidak mencukupi",
     "Per profil: topup 10000, lalu beli produk 1 x2 (tagihan 50000).",
     ["Lakukan pembelian dengan tagihan di atas saldo.", "Dekripsi saldo hasil transaksi dan GET /balance.",
-     "Periksa aturan tampilan GUI (saldo ≤ −0.005 ditandai negatif)."],
+     "Periksa bahwa hasil dekripsi saldo bertanda negatif."],
     "Server tetap mengurangi saldo; klien mendapat saldo ≈ −40000 dan menandainya negatif; riwayat tercatat.",
 )
 def u06(ctx: Context):
@@ -400,7 +399,7 @@ def u06(ctx: Context):
         result = client.transact(user, 1, 2, 0)
         reference = Decimal(10_000) - ctx.bill(1, 2, 0)
         value = client.check_balance(user)["value"]
-        negative = value <= GUI_NEGATIVE_THRESHOLD
+        negative = value < 0
         passed = (negative and within(value, reference, bill_bound(10_000) + bill_bound(50_000))
                   and result["balance"]["value"] == value and ctx.history_len(user) == 2)
         ok &= passed

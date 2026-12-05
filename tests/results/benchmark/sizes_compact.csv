@@ -1,17 +1,17 @@
 profile,artifact,binary_bytes,binary_kib,base64_bytes,base64_kib,note
 compact,parameter (konteks tanpa kunci),102,0.1,136,0.13,TenSEAL Context.serialize tanpa kunci apa pun
-compact,public key (pk),505410,493.56,673880,658.09,selisih serialisasi konteks dengan dan tanpa pk
-compact,relinearization key (rk),2031957,1984.33,2709276,2645.78,selisih serialisasi konteks dengan dan tanpa rk
-compact,secret key (sk),251833,245.93,335780,327.91,selisih serialisasi; tidak pernah dikirim
-compact,pk (SEAL save),505404,493.56,673872,658.08,serialisasi native SEAL (kompresi zstd bawaan)
-compact,rk (SEAL save),2031951,1984.33,2709268,2645.77,serialisasi native SEAL (kompresi zstd bawaan)
-compact,sk (SEAL save),251825,245.92,335768,327.9,serialisasi native SEAL (kompresi zstd bawaan)
-compact,"konteks publik (parameter + pk + rk), dikirim saat Activate",2536866,2477.41,3382488,3303.21,artifacts.context pada POST /activate dan tabel accounts
-compact,konteks privat lokal (parameter + pk + sk),757010,739.27,1009348,985.69,secret_context dalam berkas kunci klien
-compact,berkas ekspor if4020-keys.json,4391983,4289.05,4391983,4289.05,JSON berisi dua konteks Base64; ukuran berkas apa adanya
-compact,"ciphertext nominal / kuantitas (1 slot, level 3)",375048,366.26,500064,488.34,"32 B fingerprint + serialisasi TenSEAL; min 374223, max 375239 B dari 5 sampel"
-compact,"ciphertext metadata (3 slot, level 3)",375004,366.21,500008,488.29,"32 B fingerprint + serialisasi TenSEAL; min 374364, max 375316 B dari 5 sampel"
-compact,ciphertext saldo awal Enc(0) (level 3),374443,365.67,499260,487.56,"32 B fingerprint + serialisasi TenSEAL; min 374316, max 375021 B dari 5 sampel"
-compact,ciphertext saldo setelah Topup (level 3),374839,366.05,499788,488.07,"32 B fingerprint + serialisasi TenSEAL; min 374272, max 375005 B dari 5 sampel"
-compact,ciphertext total tagihan (level 1),180257,176.03,240344,234.71,"32 B fingerprint + serialisasi TenSEAL; min 180257, max 180257 B dari 5 sampel"
-compact,ciphertext saldo setelah Transact (level 1),180306,176.08,240408,234.77,"32 B fingerprint + serialisasi TenSEAL; min 180306, max 180306 B dari 5 sampel"
+compact,public key (pk),505113,493.27,673484,657.7,selisih serialisasi konteks dengan dan tanpa pk
+compact,relinearization key (rk),2031145,1983.54,2708196,2644.72,selisih serialisasi konteks dengan dan tanpa rk
+compact,secret key (sk),251855,245.95,335808,327.94,selisih serialisasi; tidak pernah dikirim
+compact,pk (SEAL save),505107,493.27,673476,657.69,serialisasi native SEAL (kompresi zstd bawaan)
+compact,rk (SEAL save),2031139,1983.53,2708188,2644.71,serialisasi native SEAL (kompresi zstd bawaan)
+compact,sk (SEAL save),251847,245.94,335796,327.93,serialisasi native SEAL (kompresi zstd bawaan)
+compact,"konteks publik (parameter + pk + rk), dikirim saat Activate",2536423,2476.98,3381900,3302.64,artifacts.context pada POST /activate dan tabel accounts
+compact,konteks privat lokal (parameter + pk + sk),757298,739.55,1009732,986.07,secret_context dalam berkas kunci klien
+compact,berkas ekspor if4020-keys.json,4391779,4288.85,4391779,4288.85,JSON berisi dua konteks Base64; ukuran berkas apa adanya
+compact,"ciphertext nominal / kuantitas (1 slot, level 3)",374474,365.7,499300,487.6,"32 B fingerprint + serialisasi TenSEAL; min 374350, max 374987 B dari 5 sampel"
+compact,"ciphertext metadata (3 slot, level 3)",374821,366.04,499764,488.05,"32 B fingerprint + serialisasi TenSEAL; min 374630, max 375235 B dari 5 sampel"
+compact,ciphertext saldo awal Enc(0) (level 3),374953,366.17,499940,488.22,"32 B fingerprint + serialisasi TenSEAL; min 374298, max 375001 B dari 5 sampel"
+compact,ciphertext saldo setelah Topup (level 3),374930,366.14,499908,488.19,"32 B fingerprint + serialisasi TenSEAL; min 374579, max 375390 B dari 5 sampel"
+compact,ciphertext total tagihan (level 1),180343,176.12,240460,234.82,"32 B fingerprint + serialisasi TenSEAL; min 180343, max 180343 B dari 5 sampel"
+compact,ciphertext saldo setelah Transact (level 1),180305,176.08,240408,234.77,"32 B fingerprint + serialisasi TenSEAL; min 180305, max 180305 B dari 5 sampel"

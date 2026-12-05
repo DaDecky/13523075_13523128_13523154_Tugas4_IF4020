@@ -16,31 +16,31 @@
           "parameter_profile": "balanced",
           "public_key": "",
           "relin_key": "",
-          "context": "ClZeoRAEAwIAAFYAAAAAAAAAKLUv/SCh7QEAdAICACAABQBe…<3415424 karakter Base64>"
+          "context": "ClZeoRAEAwIAAFYAAAAAAAAAKLUv/SCh7QEAdAICACAABQBe…<3414912 karakter Base64>"
         },
-        "initial_balance": "AmOLPAzSyzAblg8Mq+F5bGh1o7goY9Bh8htDOYNeS9EKAQES…<506836 karakter Base64>"
+        "initial_balance": "ZwhGOgqDyFmeBrq6SxDKs3e5UTWwiqKqgRcoI1k6EkQKAQES…<505936 karakter Base64>"
       },
       "response": {
         "user_id": "u01-balanced",
-        "balance": "AmOLPAzSyzAblg8Mq+F5bGh1o7goY9Bh8htDOYNeS9EKAQES…<506836 karakter Base64>"
+        "balance": "ZwhGOgqDyFmeBrq6SxDKs3e5UTWwiqKqgRcoI1k6EkQKAQES…<505936 karakter Base64>"
       }
     },
     "/balance": {
       "request": null,
       "response": {
         "user_id": "u01-balanced",
-        "balance": "AmOLPAzSyzAblg8Mq+F5bGh1o7goY9Bh8htDOYNeS9EKAQES…<506836 karakter Base64>"
+        "balance": "ZwhGOgqDyFmeBrq6SxDKs3e5UTWwiqKqgRcoI1k6EkQKAQES…<505936 karakter Base64>"
       }
     },
     "/topup": {
       "request": {
         "user_id": "u02-balanced",
-        "amount_ciphertext": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<506020 karakter Base64>",
-        "balance_fingerprint": "b8db91951de823b5a8509dfad17c2f3dbc85739d0a2f174929298658a029c4d8"
+        "amount_ciphertext": "C2NeBhl61Mr/bqIpBMu/Dp4NP9J13f0O7R1AGlEBAXoKAQES…<506844 karakter Base64>",
+        "balance_fingerprint": "3026f34b4674a0ca470c24f7f55fd1e3bbd66e98a196bd55189890e0efa42368"
       },
       "response": {
         "user_id": "u02-balanced",
-        "balance": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<507048 karakter Base64>"
+        "balance": "C2NeBhl61Mr/bqIpBMu/Dp4NP9J13f0O7R1AGlEBAXoKAQES…<506536 karakter Base64>"
       }
     },
     "/catalog": {
@@ -89,14 +89,14 @@
         "user_id": "u02-balanced",
         "product_id": 2,
         "discount_id": 1,
-        "quantity_ciphertext": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<506636 karakter Base64>",
-        "metadata_ciphertext": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQMS…<506716 karakter Base64>",
-        "balance_fingerprint": "47a1c162bd206db799fbb612d37b6b92c1527919c8a78dc1ea7312b34ff0816c"
+        "quantity_ciphertext": "C2NeBhl61Mr/bqIpBMu/Dp4NP9J13f0O7R1AGlEBAXoKAQES…<507180 karakter Base64>",
+        "metadata_ciphertext": "C2NeBhl61Mr/bqIpBMu/Dp4NP9J13f0O7R1AGlEBAXoKAQMS…<507180 karakter Base64>",
+        "balance_fingerprint": "1b8908ca4a938905828f57a766ac4814b48e683f6e8060cd993abc281d0fb9b8"
       },
       "response": {
         "transaction_id": 2,
-        "balance": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<239976 karakter Base64>",
-        "total": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<240380 karakter Base64>"
+        "balance": "C2NeBhl61Mr/bqIpBMu/Dp4NP9J13f0O7R1AGlEBAXoKAQES…<240252 karakter Base64>",
+        "total": "C2NeBhl61Mr/bqIpBMu/Dp4NP9J13f0O7R1AGlEBAXoKAQES…<240516 karakter Base64>"
       }
     },
     "/transactions": {
@@ -105,13 +105,13 @@
         "transactions": [
           {
             "id": 1,
-            "metadata": "{\"kind\": \"topup\", \"amount\": \"WGk67QboO7v5rU3MF/+…<506051 karakter Base64>",
-            "balance": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<507048 karakter Base64>"
+            "metadata": "{\"kind\": \"topup\", \"amount\": \"C2NeBhl61Mr/bqIpBMu…<506875 karakter Base64>",
+            "balance": "C2NeBhl61Mr/bqIpBMu/Dp4NP9J13f0O7R1AGlEBAXoKAQES…<506536 karakter Base64>"
           },
           {
             "id": 2,
-            "metadata": "{\"kind\": \"transaction\", \"quantity\": \"WGk67QboO7v…<1253800 karakter Base64>",
-            "balance": "WGk67QboO7v5rU3MF/+bHnmSasE1AF3iSl2ugFVF5LgKAQES…<239976 karakter Base64>"
+            "metadata": "{\"kind\": \"transaction\", \"quantity\": \"C2NeBhl61Mr…<1254944 karakter Base64>",
+            "balance": "C2NeBhl61Mr/bqIpBMu/Dp4NP9J13f0O7R1AGlEBAXoKAQES…<240252 karakter Base64>"
           }
         ]
       }

@@ -28,9 +28,9 @@ Kedua profil menggunakan pemeriksaan parameter dan NTT bawaan Microsoft SEAL mel
 | Balanced | 8192 | 60, 18, 40, 40, 60 | 2⁴⁰ |
 | Compact | 8192 | 60, 18, 38, 38, 60 | 2³⁸ |
 
-Tagihan dihitung sebagai `(harga × kuantitas × (1 − diskon persentase)) − potongan tetap`. TenSEAL menjalankan relinearization dan rescaling otomatis setelah setiap perkalian. Auto modulus switching menyelaraskan level operand sebelum operasi berikutnya. Metadata memakai tiga slot berurutan untuk ID produk, kuantitas, dan ID diskon. Klien membulatkan ID ke bilangan bulat terdekat jika selisihnya paling banyak 0,01. Nilai uang hasil dekripsi bersifat aproksimasi dan GUI menampilkannya dengan dua angka desimal. Pembelian tetap diproses ketika saldo akhirnya negatif.
+Tagihan dihitung sebagai `(harga × kuantitas × (1 − diskon persentase)) − potongan tetap`. TenSEAL menjalankan relinearization dan rescaling otomatis setelah setiap perkalian. Auto modulus switching menyelaraskan level operand sebelum operasi berikutnya. Metadata memakai tiga slot berurutan untuk ID produk, kuantitas, dan ID diskon. Klien membulatkan ID ke bilangan bulat terdekat jika selisihnya paling banyak 0,01. Nilai uang hasil dekripsi bersifat aproksimasi dan GUI menampilkannya dengan dua angka desimal. Pembelian tetap diproses ketika saldo akhirnya negatif. Client menolak transaksi dengan total nonpositif agar potongan tetap tidak dapat mengubah pembelian menjadi kredit saldo.
 
-Profil untuk akun baru menyisakan modulus data 60-bit dan 18-bit setelah kedua rescale. Akun dengan kunci lama tetap memakai rantai modulus aslinya. Sebelum mengirim topup atau pembelian, klien memeriksa nominal terkait dan proyeksi saldo terhadap batas konservatif `Q / (4 × skala)`, dengan `Q` hasil kali modulus data yang tersisa setelah dua rescale. Saldo lama yang sudah mengalami wraparound tidak dapat dipulihkan hanya dari ciphertext saldo.
+Server tidak mendekripsi ciphertext untuk memvalidasi tanda nominal atau konsistensi metadata terenkripsi terhadap field terbuka. Pemanggil API langsung harus dipercaya; fingerprint saldo hanya mencegah pembaruan terhadap saldo yang sudah berubah dan bukan autentikasi ciphertext.
 
 ## REST API
 
@@ -45,7 +45,7 @@ Permintaan POST menggunakan JSON. Nilai sensitif dikirim sebagai string Base64. 
 | `GET /transactions?user_id=...` | ID akun | `transactions` berisi ID, saldo, dan metadata transaksi |
 | `GET /catalog` | — | `products` dan `discounts` dengan ID numerik sebagai kunci |
 
-Riwayat menyertakan `metadata` sebagai string JSON. Entri topup memuat ciphertext nominal pada `amount`. Entri pembelian memuat ciphertext pada `quantity`, `metadata`, dan `total`. Respons sukses menggunakan HTTP 200. Permintaan tidak valid dan akun yang belum diaktifkan menghasilkan HTTP 400.
+Riwayat menyertakan `metadata` sebagai string JSON. Entri topup memuat ciphertext nominal pada `amount`. Entri pembelian memuat ciphertext pada `quantity`, `metadata`, dan `total`. Respons sukses menggunakan HTTP 200. Permintaan tidak valid dan akun yang belum diaktifkan menghasilkan HTTP 400. Nama layanan `GetTransact` pada spesifikasi dipetakan ke `GET /transactions` pada server; local GUI membungkusnya sebagai `POST /history`.
 
 ### Bonus SIMD batching dan dokumentasi API
 
@@ -88,8 +88,8 @@ uv run --locked python tests/harness/batch_benchmark.py # SIMD batch vs scalar 8
 | `tests/results/benchmark/sizes_<profil>.csv` | Ukuran parameter, kunci, dan ciphertext dalam biner dan Base64 |
 | `tests/results/benchmark/summary.md` | Median, P95, dan ukuran artefak untuk kedua profil |
 
-Toleransi galat ditetapkan sebelum pengujian: nilai segar dan `Enc(0)` paling jauh 0,001 dari acuan, lalu setiap topup atau pembelian menambah batas sebesar 10⁻⁵ × nominalnya. Kuantitas pada metadata harus berada dalam 0,001, dan ID dibulatkan jika selisihnya paling banyak 0,01. Galat relatif tidak dihitung saat acuan bernilai nol.
+Toleransi galat ditetapkan sebelum pengujian: nilai segar dan `Enc(0)` paling jauh 0,001 dari acuan, lalu setiap topup atau pembelian menambah batas sebesar 10⁻⁵ × nominalnya. Kuantitas pada metadata harus berada dalam 0,001, dan ID dibulatkan jika selisihnya paling banyak 0,01. Galat relatif tidak dihitung saat acuan bernilai nol. Accuracy suite terbaru mencatat 9/10 rangkaian lulus; `compact/S5 saldo negatif` tetap gagal terhadap toleransi karena bias rescale setelah potongan tetap.
 
 Benchmark menjalankan 5 putaran pemanasan dan 30 putaran terukur dengan `time.perf_counter_ns`. P95 memakai metode nearest-rank, yaitu elemen ke-⌈0,95n⌉ pada data terurut. Evaluasi server diukur tanpa jaringan dan basis data. TenSEAL menggabungkan multiply, relinearization, dan rescaling dalam satu operasi, sehingga ketiga langkah itu juga diukur terpisah melalui `tenseal.sealapi`. Waktu end-to-end mencakup enkripsi, HTTP, SQLite, dan dekripsi. Varian `_app` juga mencakup pemeriksaan saldo dan katalog yang dilakukan klien sebelum mengirim permintaan.
 
-Server juga dapat dijalankan dengan `--simulate` untuk kompatibilitas dengan tes lama. Pada mode ini Base64 memuat angka asli. [Hasil tes simulasi sebelumnya](tests/results/simulation.txt).
+Mode `--simulate` tidak lagi menjadi entry point runtime. `CKKSAdapter` dan `tests/results/simulation.txt` dipertahankan hanya untuk compatibility test lama; adapter tersebut menyimpan nilai simulasi di payload dan tidak memenuhi confidentiality boundary FHE. Submission dan deployment wajib menggunakan `TenSEALAdapter`.

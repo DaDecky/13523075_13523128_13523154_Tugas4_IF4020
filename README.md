@@ -47,6 +47,12 @@ Permintaan POST menggunakan JSON. Nilai sensitif dikirim sebagai string Base64. 
 
 Riwayat menyertakan `metadata` sebagai string JSON. Entri topup memuat ciphertext nominal pada `amount`. Entri pembelian memuat ciphertext pada `quantity`, `metadata`, dan `total`. Respons sukses menggunakan HTTP 200. Permintaan tidak valid dan akun yang belum diaktifkan menghasilkan HTTP 400.
 
+### Bonus SIMD batching dan dokumentasi API
+
+Endpoint bonus `POST /batch-transact` mengevaluasi 1–4096 tagihan dalam satu ciphertext CKKS vektor. `orders` berisi pasangan `product_id` dan `discount_id` terbuka; kuantitas dikirim sebagai satu `quantity_ciphertext` dengan jumlah slot yang sama. Harga, faktor diskon, dan potongan tetap dienkripsi server sebagai vektor, lalu dua perkalian ciphertext dilakukan per slot. Endpoint hanya mengembalikan ciphertext total dan tidak mengubah saldo atau riwayat.
+
+Klien menyediakan `StoreClient.batch_transact(user_id, orders, quantities)` dan mengembalikan total terdekripsi per slot. Padding tidak digunakan: jumlah slot harus sama dengan jumlah pesanan. Pengujian 2 dan 8 tagihan ada di `tests/test_native_client.py`. Dokumentasi API statis ada di [`docs/api/index.html`](docs/api/index.html); halaman tersebut dapat di-host sebagai GitHub Pages dari folder `docs/`.
+
 Klien mengirim `balance_fingerprint` pada topup dan pembelian untuk memastikan server memakai saldo yang sama dengan yang diperiksa klien. Nilainya adalah SHA-256 dari string Base64 saldo yang diperoleh lewat `GET /balance`. Field ini opsional untuk pemanggil API langsung. Jika fingerprint berbeda, server mengembalikan HTTP 409 tanpa mengubah saldo atau riwayat. Pemeriksaan nominal berlangsung di klien karena server hanya menerima nilai terenkripsi.
 
 ## Pengujian

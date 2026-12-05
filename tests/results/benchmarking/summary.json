@@ -1,0 +1,150 @@
+{
+  "balanced": {
+    "profile": "balanced",
+    "warmup_runs": 5,
+    "measured_runs": 30,
+    "orders": [
+      {
+        "product_id": 1,
+        "discount_id": 0
+      },
+      {
+        "product_id": 2,
+        "discount_id": 1
+      },
+      {
+        "product_id": 3,
+        "discount_id": 2
+      },
+      {
+        "product_id": 1,
+        "discount_id": 3
+      },
+      {
+        "product_id": 2,
+        "discount_id": 3
+      },
+      {
+        "product_id": 3,
+        "discount_id": 0
+      },
+      {
+        "product_id": 1,
+        "discount_id": 1
+      },
+      {
+        "product_id": 2,
+        "discount_id": 2
+      }
+    ],
+    "quantities": [
+      2,
+      4,
+      3,
+      2.5,
+      10,
+      3,
+      1,
+      4
+    ],
+    "evaluation_ms": {
+      "batch": {
+        "median_ms": 109.6859,
+        "p95_ms": 128.3281
+      },
+      "scalar_eight": {
+        "median_ms": 863.03665,
+        "p95_ms": 954.0594
+      }
+    },
+    "local_end_to_end_ms": {
+      "batch": {
+        "median_ms": 118.10485,
+        "p95_ms": 141.1203
+      },
+      "scalar_eight": {
+        "median_ms": 950.17665,
+        "p95_ms": 1028.617
+      }
+    },
+    "serialized_binary_bytes": {
+      "batch": 180264,
+      "scalar_eight_sum": 1442220
+    },
+    "decryption_context": true
+  },
+  "compact": {
+    "profile": "compact",
+    "warmup_runs": 5,
+    "measured_runs": 30,
+    "orders": [
+      {
+        "product_id": 1,
+        "discount_id": 0
+      },
+      {
+        "product_id": 2,
+        "discount_id": 1
+      },
+      {
+        "product_id": 3,
+        "discount_id": 2
+      },
+      {
+        "product_id": 1,
+        "discount_id": 3
+      },
+      {
+        "product_id": 2,
+        "discount_id": 3
+      },
+      {
+        "product_id": 3,
+        "discount_id": 0
+      },
+      {
+        "product_id": 1,
+        "discount_id": 1
+      },
+      {
+        "product_id": 2,
+        "discount_id": 2
+      }
+    ],
+    "quantities": [
+      2,
+      4,
+      3,
+      2.5,
+      10,
+      3,
+      1,
+      4
+    ],
+    "evaluation_ms": {
+      "batch": {
+        "median_ms": 99.368,
+        "p95_ms": 127.4954
+      },
+      "scalar_eight": {
+        "median_ms": 835.19285,
+        "p95_ms": 953.474
+      }
+    },
+    "local_end_to_end_ms": {
+      "batch": {
+        "median_ms": 105.6964,
+        "p95_ms": 142.7431
+      },
+      "scalar_eight": {
+        "median_ms": 883.77895,
+        "p95_ms": 1014.1374
+      }
+    },
+    "serialized_binary_bytes": {
+      "batch": 180255,
+      "scalar_eight_sum": 1442090
+    },
+    "decryption_context": true
+  }
+}

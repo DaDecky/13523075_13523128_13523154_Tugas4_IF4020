@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IF4020 FHE Store API</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #193128; background: #f3f5ef; }
+    body { max-width: 960px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    h1, h2 { line-height: 1.2; }
+    section { background: #fff; border: 1px solid #d9e2d8; border-radius: .8rem; padding: 1rem 1.25rem; margin: 1rem 0; }
+    code, pre { font: .9rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { color: #23533b; }
+    pre { overflow: auto; padding: 1rem; background: #f7faf5; border-radius: .5rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; vertical-align: top; padding: .55rem; border-top: 1px solid #d9e2d8; }
+  </style>
+</head>
+<body>
+  <h1>IF4020 FHE Store API</h1>
+  <p>REST API toko daring dengan CKKS. Nilai saldo, kuantitas, nominal, metadata, dan total dikirim sebagai ciphertext Base64. <code>product_id</code> dan <code>discount_id</code> tetap terbuka untuk pemilihan katalog.</p>
+
+  <section>
+    <h2>Konvensi</h2>
+    <ul>
+      <li>Server default: <code>http://127.0.0.1:8000</code>.</li>
+      <li>Semua endpoint sukses memakai HTTP 200.</li>
+      <li>Kesalahan payload, ciphertext, dan akun tidak aktif memakai HTTP 400.</li>
+      <li><code>balance_fingerprint</code> yang kedaluwarsa menghasilkan HTTP 409.</li>
+      <li>String ciphertext adalah Base64 dari fingerprint konteks 32 byte diikuti serialisasi TenSEAL.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Layanan wajib</h2>
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Input</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr><td>POST</td><td><code>/activate</code></td><td><code>user_id</code>, <code>artifacts</code>, <code>initial_balance</code></td><td><code>user_id</code>, ciphertext <code>balance</code></td></tr>
+        <tr><td>GET</td><td><code>/balance?user_id=...</code></td><td>Query <code>user_id</code></td><td><code>user_id</code>, ciphertext <code>balance</code></td></tr>
+        <tr><td>POST</td><td><code>/topup</code></td><td><code>user_id</code>, ciphertext <code>amount_ciphertext</code>, optional fingerprint</td><td><code>user_id</code>, ciphertext <code>balance</code></td></tr>
+        <tr><td>POST</td><td><code>/transact</code></td><td><code>user_id</code>, public IDs, ciphertext quantity and metadata</td><td>transaction ID, ciphertext total and balance</td></tr>
+        <tr><td>GET</td><td><code>/transactions?user_id=...</code></td><td>Query <code>user_id</code></td><td>Encrypted transaction history</td></tr>
+        <tr><td>GET</td><td><code>/catalog</code></td><td>None</td><td>Products and discounts</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Bonus: SIMD batching</h2>
+    <p><code>POST /batch-transact</code> computes multiple independent totals in one CKKS ciphertext. It does not update balance or history.</p>
+    <h3>Request</h3>
+    <pre>{
+  "user_id": "alice",
+  "orders": [
+    {"product_id": 1, "discount_id": 0},
+    {"product_id": 2, "discount_id": 1}
+  ],
+  "quantity_ciphertext": "&lt;Base64 ciphertext with exactly 2 slots&gt;"
+}</pre>
+    <p><code>orders</code> contains 1–4096 entries. The ciphertext must contain exactly one quantity per entry. No padding is used. Public IDs are validated against the server catalog.</p>
+    <h3>Response</h3>
+    <pre>{
+  "count": 2,
+  "total_ciphertext": "&lt;Base64 ciphertext with exactly 2 slots&gt;"
+}</pre>
+    <p>The client decrypts each slot locally. For each slot, the server evaluates <code>(price × quantity × (1 − rate)) − fixed</code> using two ciphertext-ciphertext multiplications with automatic relinearization and rescaling.</p>
+  </section>
+
+  <section>
+    <h2>Client helper</h2>
+    <pre>result = client.batch_transact(
+    "alice",
+    [{"product_id": 1, "discount_id": 0}, {"product_id": 2, "discount_id": 1}],
+    [2, 4],
+)
+# result["totals"] contains the locally decrypted values.</pre>
+  </section>
+</body>
+</html>

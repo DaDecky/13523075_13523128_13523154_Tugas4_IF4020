@@ -72,8 +72,9 @@ Skrip berada di `tests/harness/` dan menjalankan server sebagai proses terpisah 
 uv run --locked python tests/harness/scenarios.py    # U01–U10, ±30 detik
 uv run --locked python tests/harness/accuracy.py     # 5 rangkaian transaksi per profil, ±30 detik
 uv run --locked python tests/harness/benchmark.py    # dua profil, ±3 menit
-```
+uv run --locked python tests/harness/batch_benchmark.py # SIMD batch vs scalar 8x
 
+```
 `scenarios.py` dapat menerima ID tertentu, misalnya `scenarios.py U03 U08`. `benchmark.py` dapat menerima `--profile balanced` atau `--profile compact`.
 
 | Berkas hasil | Isi |

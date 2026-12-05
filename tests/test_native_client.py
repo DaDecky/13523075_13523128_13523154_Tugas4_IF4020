@@ -206,6 +206,68 @@ class NativeClientTests(unittest.TestCase):
                             self.assertAlmostEqual(entry["total"]["value"], total, delta=1)
                             self.assertTrue(entry["metadata_preview"].endswith("…"))
 
+    def test_batch_transact_evaluates_two_and_eight_slots_in_one_ciphertext(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            adapter = TenSEALAdapter()
+            service = StoreService(root / "store.db", adapter)
+            with run_http(api_handler(service)) as api:
+                client = StoreClient(api, root / "keys")
+                client.activate("batch", "balanced")
+                orders = [
+                    {"product_id": 1, "discount_id": 0},
+                    {"product_id": 2, "discount_id": 1},
+                    {"product_id": 3, "discount_id": 2},
+                    {"product_id": 1, "discount_id": 3},
+                    {"product_id": 2, "discount_id": 3},
+                    {"product_id": 3, "discount_id": 0},
+                    {"product_id": 1, "discount_id": 1},
+                    {"product_id": 2, "discount_id": 2},
+                ]
+                quantities = [2, 4, 3, 2.5, 10, 3, 1, 4]
+                expected = [50_000, 27_000, 31_000, 51_125, 61_750, 36_000, 22_500, 25_000]
+                for count in (2, 8):
+                    result = client.batch_transact("batch", orders[:count], quantities[:count])
+                    self.assertEqual(result["count"], count)
+                    self.assertEqual(len(result["totals"]), count)
+                    self.assertAlmostEqual(client.check_balance("batch")["value"], 0, delta=0.01)
+                    self.assertEqual(client.history("batch"), [])
+                    for actual, reference in zip(result["totals"], expected[:count]):
+                        self.assertAlmostEqual(actual["value"], reference, delta=0.2)
+                        self.assertTrue(actual["preview"].endswith("…"))
+
+                client.activate("scalar", "balanced")
+                for order, quantity, reference in zip(orders[:8], quantities[:8], expected[:8]):
+                    result = client.transact("scalar", order["product_id"], quantity, order["discount_id"])
+                    self.assertAlmostEqual(result["total"]["value"], reference, delta=0.2)
+
+    def test_client_rejects_nonpositive_catalog_total(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            service = StoreService(root / "store.db", TenSEALAdapter())
+            with run_http(api_handler(service)) as api:
+                client = StoreClient(api, root / "keys")
+                client.activate("alice", "balanced")
+                client.topup("alice", 10_000)
+                with self.assertRaisesRegex(ValueError, "Tagihan harus lebih besar dari nol"):
+                    client.transact("alice", 2, 0.1, 2)
+                self.assertAlmostEqual(client.check_balance("alice")["value"], 10_000, delta=0.01)
+                history = client.history("alice")
+                self.assertEqual(len(history), 1)
+                self.assertEqual(history[0]["kind"], "topup")
+                self.assertAlmostEqual(history[0]["amount"]["value"], 10_000, delta=0.01)
+                self.assertAlmostEqual(history[0]["balance"]["value"], 10_000, delta=0.01)
+
+    def test_gui_rejects_nonlocal_get_headers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            service = StoreService(root / "store.db", TenSEALAdapter())
+            with run_http(gui_handler(StoreClient("http://127.0.0.1:1", root / "keys"))) as gui:
+                request = Request(gui + "/", headers={"Host": "evil.test", "Origin": "http://evil.test"})
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(request, timeout=10)
+                self.assertEqual(error.exception.code, 403)
+
     def test_invalid_transaction_metadata_leaves_balance_and_history_unchanged(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

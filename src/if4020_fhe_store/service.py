@@ -21,7 +21,7 @@ class StoreService:
         database: str | Path = "store.sqlite3",
         adapter: CKKSAdapter | TenSEALAdapter | None = None,
     ) -> None:
-        self.fhe = adapter or CKKSAdapter()
+        self.fhe = adapter or TenSEALAdapter()
         self.store = Store(database)
 
     def activate(
@@ -76,6 +76,33 @@ class StoreService:
         self, user_id: str, price_ciphertext: str, quantity_ciphertext: str, metadata_ciphertext: str = ""
     ) -> dict:
         return self._transact(user_id, price_ciphertext, quantity_ciphertext, metadata_ciphertext, DISCOUNTS[0])
+
+    def batch_transact(self, user_id: str, orders: list[dict], quantity_ciphertext: str) -> dict:
+        if not 1 <= len(orders) <= 4096:
+            raise ValueError("batch harus berisi 1 sampai 4096 pesanan")
+        normalized: list[tuple[int, int]] = []
+        for order in orders:
+            if not isinstance(order, dict) or type(order.get("product_id")) is not int:
+                raise ValueError("product_id harus berupa integer")
+            if type(order.get("discount_id")) is not int:
+                raise ValueError("discount_id harus berupa integer")
+            product_id, discount_id = order["product_id"], order["discount_id"]
+            if product_id not in PRODUCTS:
+                raise ValueError("unknown product ID")
+            if discount_id not in DISCOUNTS:
+                raise ValueError("unknown discount ID")
+            normalized.append((product_id, discount_id))
+        with self.store.connect() as db:
+            _, artifacts = self._account(user_id, db)
+        key = artifacts.key_reference
+        quantity = self.fhe.deserialize(quantity_ciphertext, key, size=len(normalized))
+        prices = self.fhe.encrypt_vector([PRODUCTS[p].price for p, _ in normalized], key)
+        factors = self.fhe.encrypt_vector([1 - DISCOUNTS[d].rate for _, d in normalized], key)
+        fixed = self.fhe.encrypt_vector([DISCOUNTS[d].fixed for _, d in normalized], key)
+        subtotal = self.fhe.multiply(prices, quantity)
+        discounted = self.fhe.multiply(subtotal, factors)
+        total = self.fhe.subtract(discounted, fixed)
+        return {"count": len(normalized), "total_ciphertext": self.fhe.serialize(total)}
 
     def purchase(
         self, user_id: str, product_id: int, discount_id: int, quantity_ciphertext: str, metadata_ciphertext: str,

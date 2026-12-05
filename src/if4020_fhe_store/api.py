@@ -42,6 +42,8 @@ def create_handler(service: StoreService):
                     if "initial_balance" in body and not isinstance(initial_balance, str):
                         raise ValueError("initial_balance must be a Base64 string")
                     result = service.activate(user_id, PublicArtifacts(**body["artifacts"]), initial_balance)
+                elif self.path == "/batch-transact":
+                    result = service.batch_transact(user_id, body["orders"], body["quantity_ciphertext"])
                 elif self.path == "/topup":
                     balance = service.topup(user_id, body["amount_ciphertext"], balance_fingerprint=balance_tag)
                     result = {"user_id": user_id, "balance": balance}

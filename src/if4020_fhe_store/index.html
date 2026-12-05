@@ -177,8 +177,10 @@
 
     function showBalance(balance) {
       byId("balance-value").textContent = amount(balance.value);
-      byId("balance-value").classList.toggle("negative", balance.value <= -0.005);
+      const negative = balance.value <= -0.005;
+      byId("balance-value").classList.toggle("negative", negative);
       byId("balance-preview").textContent = balance.preview;
+      if (negative) status("Saldo kini negatif.");
     }
 
     function clearHistory() {

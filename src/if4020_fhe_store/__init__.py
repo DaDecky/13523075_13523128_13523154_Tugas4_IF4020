@@ -15,8 +15,6 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--database")
-    parser.add_argument("--simulate", action="store_true")
     args = parser.parse_args()
-    database = args.database or ("store.sqlite3" if args.simulate else "store-ckks.sqlite3")
-    adapter = CKKSAdapter() if args.simulate else TenSEALAdapter()
-    serve(StoreService(database, adapter), args.host, args.port)
+    database = args.database or "store-ckks.sqlite3"
+    serve(StoreService(database, TenSEALAdapter()), args.host, args.port)

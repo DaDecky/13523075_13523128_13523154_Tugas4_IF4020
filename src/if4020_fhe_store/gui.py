@@ -12,7 +12,13 @@ def create_handler(client: StoreClient):
     page = Path(__file__).with_name("index.html").read_bytes()
 
     class Handler(BaseHTTPRequestHandler):
+        def _local_request(self) -> bool:
+            port = self.server.server_port
+            hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+            host = self.headers.get("Host")
+            return host in hosts and self.headers.get("Origin", f"http://{host}") == f"http://{host}"
         def _send(self, status: int, content_type: str, data: bytes, filename: str | None = None) -> None:
+
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
@@ -26,6 +32,9 @@ def create_handler(client: StoreClient):
             self._send(status, "application/json; charset=utf-8", json.dumps(payload).encode())
 
         def do_GET(self) -> None:
+            if not self._local_request():
+                self._json(403, {"error": "Buka GUI dari alamat lokal."})
+                return
             if self.path == "/":
                 self._send(200, "text/html; charset=utf-8", page)
             elif self.path == "/catalog":
@@ -37,10 +46,7 @@ def create_handler(client: StoreClient):
                 self._json(404, {"error": "Halaman tidak ditemukan."})
 
         def do_POST(self) -> None:
-            port = self.server.server_port
-            hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
-            host = self.headers.get("Host")
-            if host not in hosts or self.headers.get("Origin", f"http://{host}") != f"http://{host}":
+            if not self._local_request():
                 self._json(403, {"error": "Buka GUI dari alamat lokal."})
                 return
             try:

@@ -82,16 +82,16 @@ class StoreClient:
         self.key_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=self.key_dir, delete=False) as temp:
             temp_path = Path(temp.name)
-            try:
-                temp.write(bundle.export())
-                temp.flush()
-                os.fsync(temp.fileno())
-                if replace:
-                    temp_path.replace(path)
-                else:
-                    os.link(temp_path, path)
-            finally:
-                temp_path.unlink(missing_ok=True)
+            temp.write(bundle.export())
+            temp.flush()
+            os.fsync(temp.fileno())
+        try:
+            if replace:
+                temp_path.replace(path)
+            else:
+                os.link(temp_path, path)
+        finally:
+            temp_path.unlink(missing_ok=True)
 
     def import_keys(self, user_id: str, data: bytes) -> None:
         bundle = KeyBundle.load(data)
@@ -155,6 +155,32 @@ class StoreClient:
         })
         return self._value(result["balance"], bundle, local)
 
+    def batch_transact(self, user_id: str, orders: list[dict[str, int]], quantities: list[float]) -> dict:
+        if not 1 <= len(orders) <= 4096 or len(orders) != len(quantities):
+            raise ValueError("Jumlah pesanan dan kuantitas harus sama, antara 1 dan 4096.")
+        if any(not isinstance(order, dict) for order in orders):
+            raise ValueError("Pesanan batch harus berupa objek.")
+        normalized = []
+        for order, quantity in zip(orders, quantities):
+            if type(order.get("product_id")) is not int or type(order.get("discount_id")) is not int:
+                raise ValueError("ID produk dan diskon harus berupa integer.")
+            normalized.append({"product_id": order["product_id"], "discount_id": order["discount_id"]})
+            self._positive(quantity, "Kuantitas")
+        bundle, local = self._load_account(user_id)
+        catalog = self.catalog()
+        for order in normalized:
+            if str(order["product_id"]) not in catalog["products"] or str(order["discount_id"]) not in catalog["discounts"]:
+                raise ValueError("Pilih produk dan kode diskon yang tersedia.")
+        encoded = self._encrypt([float(quantity) for quantity in quantities], bundle)
+        result = self._request("/batch-transact", {
+            "user_id": user_id,
+            "orders": normalized,
+            "quantity_ciphertext": encoded,
+        })
+        values = self._decrypt(result["total_ciphertext"], bundle, local, size=len(normalized))
+        preview = self._preview(result["total_ciphertext"])
+        return {"count": result["count"], "totals": [{"value": value, "preview": preview} for value in values]}
+
     def transact(self, user_id: str, product_id: int, quantity: float, discount_id: int) -> dict:
         if type(product_id) is not int or type(discount_id) is not int:
             raise ValueError("Pilih produk dan kode diskon yang tersedia.")
@@ -170,6 +196,8 @@ class StoreClient:
         current, = self._decrypt(balance, bundle, local)
         subtotal = price * quantity
         total = subtotal * (1 - discount["rate"]) - discount["fixed"]
+        if total <= 0:
+            raise ValueError("Tagihan harus lebih besar dari nol.")
         self._check_money_range(local, subtotal, total, current - total)
         result = self._request("/transact", {
             "user_id": user_id,

@@ -168,9 +168,18 @@ class StoreClient:
             self._positive(quantity, "Kuantitas")
         bundle, local = self._load_account(user_id)
         catalog = self.catalog()
-        for order in normalized:
-            if str(order["product_id"]) not in catalog["products"] or str(order["discount_id"]) not in catalog["discounts"]:
+        values_to_check: list[float] = []
+        for order, quantity in zip(normalized, quantities):
+            product_key = str(order["product_id"])
+            discount_key = str(order["discount_id"])
+            if product_key not in catalog["products"] or discount_key not in catalog["discounts"]:
                 raise ValueError("Pilih produk dan kode diskon yang tersedia.")
+            price = catalog["products"][product_key]["price"]
+            discount = catalog["discounts"][discount_key]
+            subtotal = price * float(quantity)
+            total = subtotal * (1 - discount["rate"]) - discount["fixed"]
+            values_to_check.extend((subtotal, total))
+        self._check_money_range(local, *values_to_check)
         encoded = self._encrypt([float(quantity) for quantity in quantities], bundle)
         result = self._request("/batch-transact", {
             "user_id": user_id,

@@ -51,7 +51,7 @@ Permintaan POST menggunakan JSON. Nilai sensitif dikirim sebagai string Base64. 
 | `POST /topup` | `user_id`, `amount_ciphertext` | `user_id`, `balance` |
 | `POST /transact` | `user_id`, `product_id`, `discount_id`, `quantity_ciphertext`, `metadata_ciphertext` | `transaction_id`, `total`, `balance` |
 | `GET /transactions?user_id=...` | ID akun | `transactions` berisi ID, saldo, dan metadata transaksi |
-| `GET /catalog` | — | `products` dan `discounts` dengan ID numerik sebagai kunci |
+| `GET /catalog` | - | `products` dan `discounts` dengan ID numerik sebagai kunci |
 
 Riwayat menyertakan `metadata` sebagai string JSON. Entri topup memuat ciphertext nominal pada `amount`. Entri pembelian memuat ciphertext pada `quantity`, `metadata`, dan `total`. Respons sukses menggunakan HTTP 200. Permintaan tidak valid dan akun yang belum diaktifkan menghasilkan HTTP 400. Nama layanan `GetTransact` pada spesifikasi dipetakan ke `GET /transactions` pada server; local GUI membungkusnya sebagai `POST /history`.
 

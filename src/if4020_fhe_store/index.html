@@ -84,7 +84,7 @@
     <div class="workspace">
       <section class="panel wallet">
         <div class="toolbar"><h2>Saldo</h2><button id="balance">Cek saldo</button></div>
-        <output id="balance-value">—</output>
+        <output id="balance-value">-</output>
         <code id="balance-preview" aria-label="Pratinjau ciphertext saldo"></code>
       </section>
       <p class="feedback" id="feedback" role="status" hidden></p>
@@ -196,7 +196,7 @@
     }
 
     byId("account").addEventListener("input", () => {
-      byId("balance-value").textContent = "—";
+      byId("balance-value").textContent = "-";
       byId("balance-value").classList.remove("negative");
       byId("balance-preview").textContent = "";
       byId("total").hidden = true;

@@ -277,6 +277,25 @@ class NativeClientTests(unittest.TestCase):
                 self.assertEqual(service.check_balance("batch-limit"), original_balance)
                 self.assertEqual(service.get_transactions("batch-limit"), [])
 
+                with self.assertRaisesRegex(ValueError, "melebihi batas CKKS"):
+                    client.batch_transact("batch-limit", [{"product_id": 1, "discount_id": 0}], [10_000_000])
+
+    def test_small_negative_balance_stays_negative_before_display_rounding(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            service = StoreService(root / "store.db", TenSEALAdapter())
+            with run_http(api_handler(service)) as api:
+                client = StoreClient(api, root / "keys")
+                for profile in ("balanced", "compact"):
+                    with self.subTest(profile=profile):
+                        user = f"tiny-neg-{profile}"
+                        client.activate(user, profile)
+                        client.topup(user, 100)
+                        result = client.transact(user, 1, 0.00400008, 0)
+                        self.assertLess(result["balance"]["value"], 0)
+                        self.assertAlmostEqual(result["balance"]["value"], -0.002, delta=0.001)
+                        self.assertLess(client.check_balance(user)["value"], 0)
+
     def test_client_rejects_nonpositive_catalog_total(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

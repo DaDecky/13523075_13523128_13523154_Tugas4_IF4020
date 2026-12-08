@@ -4,7 +4,7 @@
     "warmup_runs": 5,
     "measured_runs": 30,
     "environment": {
-      "recorded_at": "2026-12-08T18:39:09+00:00",
+      "recorded_at": "2026-12-08T19:37:46+00:00",
       "os": "Linux-7.2.15-1-omarchy-x86_64-with-glibc2.44",
       "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
       "logical_cpus": 16,
@@ -71,64 +71,190 @@
       "22500.0",
       "25000"
     ],
+    "slot_verification": {
+      "batch_2": [
+        {
+          "slot": 0,
+          "product_id": 1,
+          "quantity": 2,
+          "discount_id": 0,
+          "reference": "50000",
+          "decrypted_raw": "50000.04020622463",
+          "abs_error": 0.04020622463,
+          "rel_error": 8.041244926000001e-07,
+          "bound": 0.501,
+          "pass": true
+        },
+        {
+          "slot": 1,
+          "product_id": 2,
+          "quantity": 4,
+          "discount_id": 1,
+          "reference": "27000.0",
+          "decrypted_raw": "27000.021703963816",
+          "abs_error": 0.021703963816,
+          "rel_error": 8.038505117037037e-07,
+          "bound": 0.271,
+          "pass": true
+        }
+      ],
+      "batch_8": [
+        {
+          "slot": 0,
+          "product_id": 1,
+          "quantity": 2,
+          "discount_id": 0,
+          "reference": "50000",
+          "decrypted_raw": "50000.040230924635",
+          "abs_error": 0.040230924635,
+          "rel_error": 8.046184926999999e-07,
+          "bound": 0.501,
+          "pass": true
+        },
+        {
+          "slot": 1,
+          "product_id": 2,
+          "quantity": 4,
+          "discount_id": 1,
+          "reference": "27000.0",
+          "decrypted_raw": "27000.02167356845",
+          "abs_error": 0.02167356845,
+          "rel_error": 8.027247574074074e-07,
+          "bound": 0.271,
+          "pass": true
+        },
+        {
+          "slot": 2,
+          "product_id": 3,
+          "quantity": 3,
+          "discount_id": 2,
+          "reference": "31000",
+          "decrypted_raw": "31000.029120847386",
+          "abs_error": 0.029120847386,
+          "rel_error": 9.393821737419355e-07,
+          "bound": 0.311,
+          "pass": true
+        },
+        {
+          "slot": 3,
+          "product_id": 1,
+          "quantity": 2.5,
+          "discount_id": 3,
+          "reference": "51125.000",
+          "decrypted_raw": "51125.042765798054",
+          "abs_error": 0.042765798054,
+          "rel_error": 8.364948274621027e-07,
+          "bound": 0.5122500000000001,
+          "pass": true
+        },
+        {
+          "slot": 4,
+          "product_id": 2,
+          "quantity": 10,
+          "discount_id": 3,
+          "reference": "61750.00",
+          "decrypted_raw": "61750.05126672516",
+          "abs_error": 0.05126672516,
+          "rel_error": 8.302303669635627e-07,
+          "bound": 0.6185,
+          "pass": true
+        },
+        {
+          "slot": 5,
+          "product_id": 3,
+          "quantity": 3,
+          "discount_id": 0,
+          "reference": "36000",
+          "decrypted_raw": "36000.028977870716",
+          "abs_error": 0.028977870716,
+          "rel_error": 8.049408532222222e-07,
+          "bound": 0.36100000000000004,
+          "pass": true
+        },
+        {
+          "slot": 6,
+          "product_id": 1,
+          "quantity": 1,
+          "discount_id": 1,
+          "reference": "22500.0",
+          "decrypted_raw": "22500.018088472472",
+          "abs_error": 0.018088472472,
+          "rel_error": 8.039321098666666e-07,
+          "bound": 0.226,
+          "pass": true
+        },
+        {
+          "slot": 7,
+          "product_id": 2,
+          "quantity": 4,
+          "discount_id": 2,
+          "reference": "25000",
+          "decrypted_raw": "25000.0241434763",
+          "abs_error": 0.0241434763,
+          "rel_error": 9.657390520000001e-07,
+          "bound": 0.251,
+          "pass": true
+        }
+      ]
+    },
     "max_abs_error": {
-      "batch": 0.05148697685217485,
-      "scalar_eight": 0.05147293993650237
+      "batch": 0.051381756900809705,
+      "scalar_eight": 0.05131202354823472
     },
     "evaluation_ms": {
       "batch": {
         "n": 30,
-        "median_ms": 32.1584965,
-        "p95_ms": 41.821076,
-        "min_ms": 29.185603,
-        "max_ms": 48.081085,
-        "mean_ms": 33.1394263
+        "median_ms": 32.8165145,
+        "p95_ms": 40.701889,
+        "min_ms": 28.797723,
+        "max_ms": 45.472929,
+        "mean_ms": 33.53964513333333
       },
       "scalar_eight": {
         "n": 30,
-        "median_ms": 254.08941099999998,
-        "p95_ms": 278.721353,
-        "min_ms": 241.669822,
-        "max_ms": 358.567273,
-        "mean_ms": 258.6380466666667
+        "median_ms": 261.38002500000005,
+        "p95_ms": 305.444391,
+        "min_ms": 242.071332,
+        "max_ms": 308.835613,
+        "mean_ms": 263.9980050333333
       },
-      "speedup_median": 7.9
+      "speedup_median": 7.96
     },
     "end_to_end_ms": {
       "batch": {
         "n": 30,
-        "median_ms": 80.6857675,
-        "p95_ms": 95.092076,
-        "min_ms": 70.79222,
-        "max_ms": 108.195266,
-        "mean_ms": 82.38435203333333
+        "median_ms": 79.77183199999999,
+        "p95_ms": 88.951949,
+        "min_ms": 73.96184,
+        "max_ms": 95.941388,
+        "mean_ms": 81.06372673333334
       },
       "scalar_eight": {
         "n": 30,
-        "median_ms": 1036.9834505,
-        "p95_ms": 1175.881228,
-        "min_ms": 945.774246,
-        "max_ms": 1183.792596,
-        "mean_ms": 1042.3467365000001
+        "median_ms": 964.1774694999999,
+        "p95_ms": 1035.150449,
+        "min_ms": 931.191592,
+        "max_ms": 1042.295508,
+        "mean_ms": 974.4508602000001
       },
-      "speedup_median": 12.85
+      "speedup_median": 12.09
     },
     "sizes": {
       "request_quantity_binary_bytes": {
-        "batch": 380016,
-        "scalar_eight_sum": 3038704
+        "batch": 379657,
+        "scalar_eight_sum": 3038831
       },
       "request_quantity_base64_bytes": {
-        "batch": 506690,
-        "scalar_eight_sum": 4051616
+        "batch": 506212,
+        "scalar_eight_sum": 4051788
       },
       "response_total_binary_bytes": {
-        "batch": 180266,
-        "scalar_eight_sum": 1442115
+        "batch": 180254,
+        "scalar_eight_sum": 1442038
       },
       "response_total_base64_bytes": {
-        "batch": 240356,
-        "scalar_eight_sum": 1922834
+        "batch": 240340,
+        "scalar_eight_sum": 1922728
       }
     }
   },
@@ -137,7 +263,7 @@
     "warmup_runs": 5,
     "measured_runs": 30,
     "environment": {
-      "recorded_at": "2026-12-08T18:39:59+00:00",
+      "recorded_at": "2026-12-08T19:38:40+00:00",
       "os": "Linux-7.2.15-1-omarchy-x86_64-with-glibc2.44",
       "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
       "logical_cpus": 16,
@@ -204,64 +330,190 @@
       "22500.0",
       "25000"
     ],
+    "slot_verification": {
+      "batch_2": [
+        {
+          "slot": 0,
+          "product_id": 1,
+          "quantity": 2,
+          "discount_id": 0,
+          "reference": "50000",
+          "decrypted_raw": "50000.19005293096",
+          "abs_error": 0.19005293096,
+          "rel_error": 3.8010586192e-06,
+          "bound": 0.501,
+          "pass": true
+        },
+        {
+          "slot": 1,
+          "product_id": 2,
+          "quantity": 4,
+          "discount_id": 1,
+          "reference": "27000.0",
+          "decrypted_raw": "27000.102907621924",
+          "abs_error": 0.102907621924,
+          "rel_error": 3.811393404592593e-06,
+          "bound": 0.271,
+          "pass": true
+        }
+      ],
+      "batch_8": [
+        {
+          "slot": 0,
+          "product_id": 1,
+          "quantity": 2,
+          "discount_id": 0,
+          "reference": "50000",
+          "decrypted_raw": "50000.19020377421",
+          "abs_error": 0.19020377421,
+          "rel_error": 3.8040754842000003e-06,
+          "bound": 0.501,
+          "pass": true
+        },
+        {
+          "slot": 1,
+          "product_id": 2,
+          "quantity": 4,
+          "discount_id": 1,
+          "reference": "27000.0",
+          "decrypted_raw": "27000.102834376983",
+          "abs_error": 0.102834376983,
+          "rel_error": 3.8086806290000004e-06,
+          "bound": 0.271,
+          "pass": true
+        },
+        {
+          "slot": 2,
+          "product_id": 3,
+          "quantity": 3,
+          "discount_id": 2,
+          "reference": "31000",
+          "decrypted_raw": "31000.137163994637",
+          "abs_error": 0.137163994637,
+          "rel_error": 4.424644988290322e-06,
+          "bound": 0.311,
+          "pass": true
+        },
+        {
+          "slot": 3,
+          "product_id": 1,
+          "quantity": 2.5,
+          "discount_id": 3,
+          "reference": "51125.000",
+          "decrypted_raw": "51125.202441432855",
+          "abs_error": 0.202441432855,
+          "rel_error": 3.95973462797066e-06,
+          "bound": 0.5122500000000001,
+          "pass": true
+        },
+        {
+          "slot": 4,
+          "product_id": 2,
+          "quantity": 10,
+          "discount_id": 3,
+          "reference": "61750.00",
+          "decrypted_raw": "61750.24312470627",
+          "abs_error": 0.24312470627,
+          "rel_error": 3.9372422068016195e-06,
+          "bound": 0.6185,
+          "pass": true
+        },
+        {
+          "slot": 5,
+          "product_id": 3,
+          "quantity": 3,
+          "discount_id": 0,
+          "reference": "36000",
+          "decrypted_raw": "36000.137088087824",
+          "abs_error": 0.137088087824,
+          "rel_error": 3.8080024395555556e-06,
+          "bound": 0.36100000000000004,
+          "pass": true
+        },
+        {
+          "slot": 6,
+          "product_id": 1,
+          "quantity": 1,
+          "discount_id": 1,
+          "reference": "22500.0",
+          "decrypted_raw": "22500.086028727637",
+          "abs_error": 0.086028727637,
+          "rel_error": 3.823499006088888e-06,
+          "bound": 0.226,
+          "pass": true
+        },
+        {
+          "slot": 7,
+          "product_id": 2,
+          "quantity": 4,
+          "discount_id": 2,
+          "reference": "25000",
+          "decrypted_raw": "25000.11444041604",
+          "abs_error": 0.11444041604,
+          "rel_error": 4.577616641600001e-06,
+          "bound": 0.251,
+          "pass": true
+        }
+      ]
+    },
     "max_abs_error": {
-      "batch": 0.2436200405281852,
-      "scalar_eight": 0.24417864933639066
+      "batch": 0.24414582742610946,
+      "scalar_eight": 0.24364390495611588
     },
     "evaluation_ms": {
       "batch": {
         "n": 30,
-        "median_ms": 32.002485500000006,
-        "p95_ms": 38.210245,
-        "min_ms": 28.356004,
-        "max_ms": 39.198026,
-        "mean_ms": 31.82551983333333
+        "median_ms": 33.083411999999996,
+        "p95_ms": 39.331077,
+        "min_ms": 28.397673,
+        "max_ms": 39.445884,
+        "mean_ms": 33.235686333333334
       },
       "scalar_eight": {
         "n": 30,
-        "median_ms": 249.5382165,
-        "p95_ms": 267.6924,
-        "min_ms": 238.422337,
-        "max_ms": 276.824782,
-        "mean_ms": 251.89825283333332
+        "median_ms": 259.1901405,
+        "p95_ms": 315.983587,
+        "min_ms": 246.508691,
+        "max_ms": 320.001529,
+        "mean_ms": 265.0805767
       },
-      "speedup_median": 7.8
+      "speedup_median": 7.83
     },
     "end_to_end_ms": {
       "batch": {
         "n": 30,
-        "median_ms": 72.41949249999999,
-        "p95_ms": 81.938876,
-        "min_ms": 67.540001,
-        "max_ms": 104.862359,
-        "mean_ms": 73.84157926666667
+        "median_ms": 83.3300415,
+        "p95_ms": 110.842327,
+        "min_ms": 72.732553,
+        "max_ms": 119.8476,
+        "mean_ms": 86.89675533333335
       },
       "scalar_eight": {
         "n": 30,
-        "median_ms": 922.155679,
-        "p95_ms": 1017.494302,
-        "min_ms": 889.025121,
-        "max_ms": 1028.464369,
-        "mean_ms": 936.3719488
+        "median_ms": 1057.524213,
+        "p95_ms": 1189.186497,
+        "min_ms": 953.637579,
+        "max_ms": 1217.246771,
+        "mean_ms": 1054.7252391333334
       },
-      "speedup_median": 12.73
+      "speedup_median": 12.69
     },
     "sizes": {
       "request_quantity_binary_bytes": {
-        "batch": 374834,
-        "scalar_eight_sum": 2998421
+        "batch": 374812,
+        "scalar_eight_sum": 2998342
       },
       "request_quantity_base64_bytes": {
-        "batch": 499780,
-        "scalar_eight_sum": 3997908
+        "batch": 499752,
+        "scalar_eight_sum": 3997802
       },
       "response_total_binary_bytes": {
-        "batch": 180273,
-        "scalar_eight_sum": 1442016
+        "batch": 180314,
+        "scalar_eight_sum": 1442042
       },
       "response_total_base64_bytes": {
-        "batch": 240366,
-        "scalar_eight_sum": 1922696
+        "batch": 240420,
+        "scalar_eight_sum": 1922734
       }
     }
   }

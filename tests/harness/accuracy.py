@@ -143,8 +143,8 @@ def main() -> int:
              "Maks. galat tagihan abs | Langkah yang beda saat dibulatkan 2 desimal | Status |",
              "| --- | --- | --- | ---: | ---: | ---: | ---: | --- |"]
     for r in summary["results"]:
-        rel = f"{r['max_balance_rel_error']:.2e}" if r["max_balance_rel_error"] is not None else "—"
-        bill_err = f"{r['max_bill_abs_error']:.3e}" if r["max_bill_abs_error"] is not None else "—"
+        rel = f"{r['max_balance_rel_error']:.2e}" if r["max_balance_rel_error"] is not None else "-"
+        bill_err = f"{r['max_bill_abs_error']:.3e}" if r["max_bill_abs_error"] is not None else "-"
         lines.append(f"| {r['profile']} | {r['sequence']} | {r['operations']} ({r['topups']} / {r['purchases_no_discount']} / "
                      f"{r['purchases_with_discount']}) | {r['max_balance_abs_error']:.3e} | {rel} | {bill_err} | "
                      f"{r['steps_rounding_to_2dp_differs']} | {'LULUS' if r['pass'] else 'GAGAL'} |")

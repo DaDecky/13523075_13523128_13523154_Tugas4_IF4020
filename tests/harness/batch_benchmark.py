@@ -26,7 +26,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from common import (  # noqa: E402
-    MEASURED_RUNS, RESULTS, WARMUP_RUNS, bill_bound, environment, http, median,
+    MEASURED_RUNS, RESULTS, WARMUP_RUNS, bill_bound, environment, errors, http, median,
     server_process, summarize_ms, write_csv, write_json,
 )
 from if4020_fhe_store.catalog import DISCOUNTS, PRODUCTS  # noqa: E402
@@ -134,6 +134,27 @@ def run_profile(profile: str, workdir: Path) -> tuple[dict[str, Any], list[dict[
         client.activate(scalar_user, profile)
         client.topup(scalar_user, 50_000_000)
 
+        # Explicit per-slot verification for 2-order and 8-order batches (Table 2.8).
+        slot_verification: dict[str, list[dict[str, Any]]] = {}
+        for count in (2, 8):
+            res = client.batch_transact(batch_user, ORDERS[:count], QUANTITIES[:count])
+            rows_slot = []
+            for idx, (order, qty, item, ref) in enumerate(zip(ORDERS[:count], QUANTITIES[:count], res["totals"], refs[:count])):
+                err = errors(ref, item["value"])
+                bound = bill_bound(float(ref))
+                passed = err["abs_error"] <= bound
+                assert passed, (profile, count, idx, err, bound)
+                rows_slot.append({
+                    "slot": idx,
+                    "product_id": order["product_id"],
+                    "quantity": qty,
+                    "discount_id": order["discount_id"],
+                    **err,
+                    "bound": bound,
+                    "pass": passed,
+                })
+            slot_verification[f"batch_{count}"] = rows_slot
+
         b_bundle, b_local = client._load_account(batch_user)
         s_bundle, s_local = client._load_account(scalar_user)
         b_key = b_bundle.artifacts.context
@@ -215,6 +236,7 @@ def run_profile(profile: str, workdir: Path) -> tuple[dict[str, Any], list[dict[
         "orders": ORDERS,
         "quantities": QUANTITIES,
         "reference_totals": [str(r) for r in refs],
+        "slot_verification": slot_verification,
         "max_abs_error": {"batch": max_batch_err, "scalar_eight": max_scalar_err},
         "evaluation_ms": {
             "batch": eval_batch_s,
@@ -277,6 +299,19 @@ def main() -> None:
             f"{sz['response_total_binary_bytes']['batch']:,} / {sz['response_total_binary_bytes']['scalar_eight_sum']:,} | "
             f"{sz['response_total_base64_bytes']['batch']:,} / {sz['response_total_base64_bytes']['scalar_eight_sum']:,} |"
         )
+    lines += [
+        "", "## Verifikasi per slot (batch 2 dan 8 tagihan)", "",
+        "| Profil | Batch | Slot | Produk | Kuantitas | Diskon | Acuan | Dekripsi mentah | Galat abs | Batas | Status |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+    ]
+    for profile, data in results.items():
+        for count in (2, 8):
+            for row in data["slot_verification"][f"batch_{count}"]:
+                lines.append(
+                    f"| {profile} | {count} | {row['slot']} | {row['product_id']} | {row['quantity']} | {row['discount_id']} | "
+                    f"{row['reference']} | {float(row['decrypted_raw']):.6f} | {row['abs_error']:.3e} | {row['bound']:.3e} | "
+                    f"{'LULUS' if row['pass'] else 'GAGAL'} |"
+                )
     (OUT / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"generated -> {OUT}")
 

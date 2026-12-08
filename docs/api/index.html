@@ -3,78 +3,469 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IF4020 FHE Store API</title>
+  <title>Dokumentasi REST API — IF4020 FHE Store</title>
   <style>
-    :root { color-scheme: light; font: 16px/1.55 system-ui, sans-serif; color: #193128; background: #f3f5ef; }
-    body { max-width: 960px; margin: 0 auto; padding: 2rem 1rem 4rem; }
-    h1, h2 { line-height: 1.2; }
-    section { background: #fff; border: 1px solid #d9e2d8; border-radius: .8rem; padding: 1rem 1.25rem; margin: 1rem 0; }
-    code, pre { font: .9rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; }
-    code { color: #23533b; }
-    pre { overflow: auto; padding: 1rem; background: #f7faf5; border-radius: .5rem; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; vertical-align: top; padding: .55rem; border-top: 1px solid #d9e2d8; }
+    :root {
+      color-scheme: light;
+      font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #193128;
+      background: #f3f5ef;
+      --muted: #52665b;
+      --line: #d9e2d8;
+      --green: #206847;
+      --code-bg: #f7faf5;
+    }
+    * { box-sizing: border-box; }
+    body { max-width: 1020px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    header { margin-bottom: 1.5rem; }
+    h1, h2, h3 { line-height: 1.25; margin-top: 0; }
+    h1 { font-size: 1.85rem; margin-bottom: .4rem; }
+    h2 { font-size: 1.3rem; margin-bottom: .75rem; }
+    h3 { font-size: 1.02rem; margin: 1.15rem 0 .45rem; color: #193128; }
+    p { margin: .45rem 0; }
+    .subtitle { color: var(--muted); }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.5rem; }
+    nav a {
+      text-decoration: none;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--green);
+      background: #e2eee3;
+      padding: .3rem .7rem;
+      border-radius: 999px;
+    }
+    nav a:hover { background: #d0e4d2; }
+    section {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: .85rem;
+      padding: 1.25rem 1.4rem;
+      margin: 1.1rem 0;
+    }
+    .badge {
+      display: inline-block;
+      font: 700 .78rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+      padding: .25rem .5rem;
+      border-radius: .35rem;
+      margin-right: .45rem;
+      vertical-align: middle;
+    }
+    .post { background: #dff1e5; color: #175739; }
+    .get { background: #e1edf7; color: #1b4e75; }
+    .bonus { background: #f6ebd4; color: #7a4f07; }
+    code, pre { font: .87rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { color: #20523a; background: var(--code-bg); padding: .08rem .3rem; border-radius: .25rem; }
+    pre {
+      overflow: auto;
+      padding: .9rem 1rem;
+      background: var(--code-bg);
+      border: 1px solid #e4ece3;
+      border-radius: .5rem;
+      margin: .5rem 0;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    table { width: 100%; border-collapse: collapse; margin: .5rem 0 .75rem; font-size: .92rem; }
+    th, td { text-align: left; vertical-align: top; padding: .55rem .5rem; border-top: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; border-top: 0; border-bottom: 1px solid var(--line); }
+    ul { margin: .4rem 0; padding-left: 1.3rem; }
+    .note {
+      background: #f4f8f3;
+      border-left: 3px solid var(--green);
+      padding: .65rem .9rem;
+      border-radius: .35rem;
+      font-size: .92rem;
+      margin: .7rem 0;
+    }
+    footer { color: var(--muted); font-size: .88rem; margin-top: 2rem; }
   </style>
 </head>
 <body>
-  <h1>IF4020 FHE Store API</h1>
-  <p>REST API toko daring dengan CKKS. Nilai saldo, kuantitas, nominal, metadata, dan total dikirim sebagai ciphertext Base64. <code>product_id</code> dan <code>discount_id</code> tetap terbuka untuk pemilihan katalog.</p>
+  <header>
+    <h1>IF4020 FHE Store — Dokumentasi REST API</h1>
+    <p class="subtitle">
+      Layanan HTTP REST API toko daring berbasis <em>Fully Homomorphic Encryption</em> skema
+      <strong>Cheon–Kim–Kim–Song (CKKS)</strong> menggunakan TenSEAL 0.3.18 (Microsoft SEAL).
+    </p>
+    <nav>
+      <a href="#konvensi">Konvensi</a>
+      <a href="#ringkasan">Ringkasan</a>
+      <a href="#activate">POST /activate</a>
+      <a href="#balance">GET /balance</a>
+      <a href="#topup">POST /topup</a>
+      <a href="#transact">POST /transact</a>
+      <a href="#transactions">GET /transactions</a>
+      <a href="#catalog">GET /catalog</a>
+      <a href="#batch-transact">Bonus: POST /batch-transact</a>
+      <a href="#client-sdk">StoreClient (Python)</a>
+      <a href="#kakas">Kakas Dokumentasi</a>
+    </nav>
+  </header>
 
-  <section>
-    <h2>Konvensi</h2>
+  <section id="konvensi">
+    <h2>1. Deskripsi Umum &amp; Konvensi</h2>
+    <p>
+      Server REST (<code>if4020-fhe-store</code>) dan klien lokal (<code>if4020-fhe-client</code>)
+      berjalan sebagai dua proses terpisah. Pembangkitan kunci, <em>encoding</em>/enkripsi masukan
+      sensitif, serta dekripsi/<em>decoding</em> keluaran berlangsung seluruhnya di perangkat klien.
+      Server tidak pernah menerima atau menyimpan <em>secret key</em> (<code>sk</code>) dan tidak
+      menyediakan endpoint dekripsi.
+    </p>
     <ul>
-      <li>Server default: <code>http://127.0.0.1:8000</code>.</li>
-      <li>Semua endpoint sukses memakai HTTP 200.</li>
-      <li>Kesalahan payload, ciphertext, dan akun tidak aktif memakai HTTP 400.</li>
-      <li><code>balance_fingerprint</code> yang kedaluwarsa menghasilkan HTTP 409.</li>
-      <li>String ciphertext adalah Base64 dari fingerprint konteks 32 byte diikuti serialisasi TenSEAL.</li>
+      <li><strong>Alamat default server:</strong> <code>http://127.0.0.1:8000</code> (dapat diatur lewat <code>--host</code> dan <code>--port</code>).</li>
+      <li><strong>Format payload:</strong> JSON UTF-8 dengan header <code>Content-Type: application/json</code>, batas ukuran body <code>8 MiB</code>.</li>
+      <li><strong>Encoding artefak kriptografi:</strong> parameter publik, kunci publik (<code>pk</code>), kunci relinearization (<code>rk</code>), dan seluruh <em>ciphertext</em> dikodekan sebagai string Base64 standar (RFC 4648).</li>
+      <li><strong>Format string <em>ciphertext</em>:</strong> Base64 dari <code>SHA256(artifacts.context)</code> (32 byte <em>fingerprint</em> konteks) diikuti serialisasi <code>ts.CKKSVector</code> TenSEAL 0.3.18. <em>Fingerprint</em> membantu mendeteksi <em>ciphertext</em> akun lain, bukan mekanisme autentikasi.</li>
+      <li><strong>Data terbuka vs sensitif:</strong> <code>user_id</code>, <code>product_id</code>, <code>discount_id</code>, dan katalog bersifat terbuka. Nilai saldo, nominal <em>topup</em>, kuantitas, total tagihan, dan vektor metadata selalu berupa <em>ciphertext</em>.</li>
+      <li><strong>Kode status HTTP:</strong>
+        <ul>
+          <li><code>200 OK</code> — permintaan berhasil diproses.</li>
+          <li><code>400 Bad Request</code> — JSON tidak valid, tipe data salah, Base64 rusak, <em>ciphertext</em>/konteks gagal dimuat, akun belum aktif, duplikat aktivasi, atau jumlah pesanan batch di luar batas <code>1..4096</code>. Respons: <code>{"error": "&lt;pesan&gt;"}</code>.</li>
+          <li><code>404 Not Found</code> — rute endpoint tidak dikenal.</li>
+          <li><code>409 Conflict</code> — <code>balance_fingerprint</code> opsional tidak cocok dengan saldo terkini di server; saldo dan riwayat tidak diubah.</li>
+        </ul>
+      </li>
+      <li><strong>Profil parameter CKKS yang diterima:</strong>
+        <code>"balanced"</code> (<code>N=8192</code>, bit modulus <code>[60, 18, 40, 40, 60]</code>, skala <code>2^40</code>) dan
+        <code>"compact"</code> (<code>N=8192</code>, bit modulus <code>[60, 18, 38, 38, 60]</code>, skala <code>2^38</code>).
+        Flag <code>auto_relin</code>, <code>auto_rescale</code>, dan <code>auto_mod_switch</code> wajib aktif.
+      </li>
     </ul>
   </section>
 
-  <section>
-    <h2>Layanan wajib</h2>
+  <section id="ringkasan">
+    <h2>2. Ringkasan Endpoint</h2>
     <table>
-      <thead><tr><th>Method</th><th>Path</th><th>Input</th><th>Output</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Layanan Spesifikasi</th>
+          <th>Metode &amp; Rute</th>
+          <th>Ringkasan</th>
+        </tr>
+      </thead>
       <tbody>
-        <tr><td>POST</td><td><code>/activate</code></td><td><code>user_id</code>, <code>artifacts</code>, <code>initial_balance</code></td><td><code>user_id</code>, ciphertext <code>balance</code></td></tr>
-        <tr><td>GET</td><td><code>/balance?user_id=...</code></td><td>Query <code>user_id</code></td><td><code>user_id</code>, ciphertext <code>balance</code></td></tr>
-        <tr><td>POST</td><td><code>/topup</code></td><td><code>user_id</code>, ciphertext <code>amount_ciphertext</code>, optional fingerprint</td><td><code>user_id</code>, ciphertext <code>balance</code></td></tr>
-        <tr><td>POST</td><td><code>/transact</code></td><td><code>user_id</code>, public IDs, ciphertext quantity and metadata</td><td>transaction ID, ciphertext total and balance</td></tr>
-        <tr><td>GET</td><td><code>/transactions?user_id=...</code></td><td>Query <code>user_id</code></td><td>Encrypted transaction history</td></tr>
-        <tr><td>GET</td><td><code>/catalog</code></td><td>None</td><td>Products and discounts</td></tr>
+        <tr><td>Activate</td><td><span class="badge post">POST</span><code>/activate</code></td><td>Mendaftarkan akun dengan konteks publik CKKS (tanpa <code>sk</code>) dan saldo awal <code>Enc(0)</code>.</td></tr>
+        <tr><td>CheckBalance</td><td><span class="badge get">GET</span><code>/balance?user_id=...</code></td><td>Mengambil <em>ciphertext</em> saldo terkini milik akun.</td></tr>
+        <tr><td>Topup</td><td><span class="badge post">POST</span><code>/topup</code></td><td>Menjumlahkan <em>ciphertext</em> nominal pengisian ke saldo secara homomorfik (<code>⊕</code>).</td></tr>
+        <tr><td>Transact</td><td><span class="badge post">POST</span><code>/transact</code></td><td>Menghitung tagihan <code>(p × q × (1 − d)) − k</code> (2 perkalian ct×ct) dan mengurangi saldo secara atomik.</td></tr>
+        <tr><td>GetTransact</td><td><span class="badge get">GET</span><code>/transactions?user_id=...</code></td><td>Mengambil seluruh riwayat transaksi terenkripsi milik akun.</td></tr>
+        <tr><td>Katalog</td><td><span class="badge get">GET</span><code>/catalog</code></td><td>Mengambil daftar produk, harga dasar, dan aturan diskon publik.</td></tr>
+        <tr><td>SIMD Batch <span class="badge bonus">BONUS</span></td><td><span class="badge post">POST</span><code>/batch-transact</code></td><td>Mengevaluasi 1–4096 tagihan secara paralel dalam satu <em>ciphertext</em> vektor tanpa mengubah saldo/riwayat.</td></tr>
       </tbody>
     </table>
   </section>
 
-  <section>
-    <h2>Bonus: SIMD batching</h2>
-    <p><code>POST /batch-transact</code> computes multiple independent totals in one CKKS ciphertext. It does not update balance or history.</p>
-    <h3>Request</h3>
-    <pre>{
+  <section id="activate">
+    <h2><span class="badge post">POST</span><code>/activate</code> — Aktivasi Akun (Activate)</h2>
+    <p>Mendaftarkan akun baru, memvalidasi konteks publik TenSEAL (harus memiliki <code>pk</code> dan <code>rk</code>, serta <strong>tidak</strong> memuat <code>sk</code>), dan menyimpan <em>ciphertext</em> saldo awal nol.</p>
+    <h3>Parameter Masukan (JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Wajib</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>user_id</code></td><td><code>string</code></td><td>Ya</td><td>ID akun tidak kosong (1–64 karakter di klien).</td></tr>
+        <tr><td><code>artifacts</code></td><td><code>object</code></td><td>Ya</td><td>Objek artefak publik: <code>parameter_profile</code> (<code>string</code>: <code>"balanced"</code> | <code>"compact"</code>) dan <code>context</code> (<code>string</code> Base64 konteks TenSEAL berisi parameter, <code>pk</code>, <code>rk</code>; tanpa <code>sk</code>). Field <code>public_key</code> dan <code>relin_key</code> opsional dan harus kosong (<code>""</code>) pada backend TenSEAL.</td></tr>
+        <tr><td><code>initial_balance</code></td><td><code>string</code></td><td>Ya</td><td><em>Ciphertext</em> Base64 1 slot hasil <code>Enc_pk(0)</code> dari klien.</td></tr>
+      </tbody>
+    </table>
+    <h3>Parameter Keluaran (HTTP 200 JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>user_id</code></td><td><code>string</code></td><td>ID akun yang diaktifkan.</td></tr>
+        <tr><td><code>balance</code></td><td><code>string</code></td><td><em>Ciphertext</em> Base64 saldo awal yang tersimpan di server.</td></tr>
+      </tbody>
+    </table>
+    <h3>Contoh Penggunaan</h3>
+    <pre><code>curl -X POST http://127.0.0.1:8000/activate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": "alice",
+    "artifacts": {
+      "parameter_profile": "balanced",
+      "public_key": "",
+      "relin_key": "",
+      "context": "&lt;Base64 konteks publik TenSEAL (parameter + pk + rk)&gt;"
+    },
+    "initial_balance": "&lt;Base64 ciphertext 1 slot Enc_pk(0)&gt;"
+  }'</code></pre>
+    <pre><code>// Respons HTTP 200
+{
   "user_id": "alice",
-  "orders": [
-    {"product_id": 1, "discount_id": 0},
-    {"product_id": 2, "discount_id": 1}
-  ],
-  "quantity_ciphertext": "&lt;Base64 ciphertext with exactly 2 slots&gt;"
-}</pre>
-    <p><code>orders</code> contains 1–4096 entries. The ciphertext must contain exactly one quantity per entry. No padding is used. Public IDs are validated against the server catalog.</p>
-    <h3>Response</h3>
-    <pre>{
-  "count": 2,
-  "total_ciphertext": "&lt;Base64 ciphertext with exactly 2 slots&gt;"
-}</pre>
-    <p>The client decrypts each slot locally. For each slot, the server evaluates <code>(price × quantity × (1 − rate)) − fixed</code> using two ciphertext-ciphertext multiplications with automatic relinearization and rescaling.</p>
+  "balance": "&lt;Base64 ciphertext 1 slot saldo awal&gt;"
+}</code></pre>
   </section>
 
-  <section>
-    <h2>Client helper</h2>
-    <pre>result = client.batch_transact(
+  <section id="balance">
+    <h2><span class="badge get">GET</span><code>/balance?user_id=...</code> — Periksa Saldo (CheckBalance)</h2>
+    <p>Mengembalikan <em>ciphertext</em> saldo terkini akun untuk didekripsi di klien.</p>
+    <h3>Parameter Masukan (Query String)</h3>
+    <table>
+      <thead><tr><th>Parameter</th><th>Tipe</th><th>Wajib</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>user_id</code></td><td><code>string</code></td><td>Ya</td><td>ID akun yang sudah diaktifkan. Mengembalikan HTTP 400 jika belum aktif.</td></tr>
+      </tbody>
+    </table>
+    <h3>Parameter Keluaran (HTTP 200 JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>user_id</code></td><td><code>string</code></td><td>ID akun.</td></tr>
+        <tr><td><code>balance</code></td><td><code>string</code></td><td><em>Ciphertext</em> Base64 1 slot saldo terkini.</td></tr>
+      </tbody>
+    </table>
+    <h3>Contoh Penggunaan</h3>
+    <pre><code>curl "http://127.0.0.1:8000/balance?user_id=alice"</code></pre>
+    <pre><code>// Respons HTTP 200
+{
+  "user_id": "alice",
+  "balance": "&lt;Base64 ciphertext 1 slot saldo terkini&gt;"
+}</code></pre>
+  </section>
+
+  <section id="topup">
+    <h2><span class="badge post">POST</span><code>/topup</code> — Isi Saldo (Topup)</h2>
+    <p>Menambahkan <em>ciphertext</em> nominal pengisian ke <em>ciphertext</em> saldo akun secara homomorfik (<code>balance_new = balance ⊕ amount</code>) dan mencatat entri riwayat secara atomik.</p>
+    <h3>Parameter Masukan (JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Wajib</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>user_id</code></td><td><code>string</code></td><td>Ya</td><td>ID akun aktif.</td></tr>
+        <tr><td><code>amount_ciphertext</code></td><td><code>string</code></td><td>Ya</td><td><em>Ciphertext</em> Base64 1 slot berisi nominal pengisian saldo.</td></tr>
+        <tr><td><code>balance_fingerprint</code></td><td><code>string</code></td><td>Tidak</td><td>SHA-256 hex dari string Base64 <code>balance</code> terakhir yang dibaca klien. Jika berbeda dengan saldo di server, server mengembalikan HTTP <code>409 Conflict</code> tanpa menulis data.</td></tr>
+      </tbody>
+    </table>
+    <h3>Parameter Keluaran (HTTP 200 JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>user_id</code></td><td><code>string</code></td><td>ID akun.</td></tr>
+        <tr><td><code>balance</code></td><td><code>string</code></td><td><em>Ciphertext</em> Base64 1 slot saldo terbaru setelah penjumlahan homomorfik.</td></tr>
+      </tbody>
+    </table>
+    <h3>Contoh Penggunaan</h3>
+    <pre><code>curl -X POST http://127.0.0.1:8000/topup \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": "alice",
+    "amount_ciphertext": "&lt;Base64 ciphertext 1 slot Enc_pk(100000)&gt;",
+    "balance_fingerprint": "3026f34b4674a0ca470c24f7f55fd1e3bbd66e98a196bd55189890e0efa42368"
+  }'</code></pre>
+    <pre><code>// Respons HTTP 200
+{
+  "user_id": "alice",
+  "balance": "&lt;Base64 ciphertext 1 slot saldo setelah topup&gt;"
+}</code></pre>
+  </section>
+
+  <section id="transact">
+    <h2><span class="badge post">POST</span><code>/transact</code> — Pembelian (Transact)</h2>
+    <p>
+      Server mengambil harga satuan <code>p</code>, diskon persentase <code>d</code>, dan potongan
+      tetap <code>k</code> dari katalog publik, mengenkripsi ketiganya memakai <code>pk</code> akun,
+      lalu mengevaluasi <code>t = (Enc(p) ⊗ Enc(q) ⊗ Enc(1 − d)) ⊖ Enc(k)</code> dengan dua
+      perkalian <em>ciphertext–ciphertext</em> (diikuti <em>relinearization</em> dan <em>rescaling</em>
+      otomatis). Saldo diperbarui sebagai <code>balance' = balance ⊖ t</code> dan disimpan bersama
+      rekaman riwayat dalam satu transaksi SQLite (<code>BEGIN IMMEDIATE</code>).
+    </p>
+    <h3>Parameter Masukan (JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Wajib</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>user_id</code></td><td><code>string</code></td><td>Ya</td><td>ID akun aktif.</td></tr>
+        <tr><td><code>product_id</code></td><td><code>integer</code></td><td>Ya</td><td>ID produk publik dari <code>GET /catalog</code> (<code>1</code>, <code>2</code>, atau <code>3</code>; tipe harus integer, bukan string/boolean).</td></tr>
+        <tr><td><code>discount_id</code></td><td><code>integer</code></td><td>Ya</td><td>ID aturan diskon publik dari <code>GET /catalog</code> (<code>0</code>–<code>3</code>; <code>0</code> = tanpa diskon).</td></tr>
+        <tr><td><code>quantity_ciphertext</code></td><td><code>string</code></td><td>Ya</td><td><em>Ciphertext</em> Base64 1 slot berisi kuantitas pembelian <code>q</code>.</td></tr>
+        <tr><td><code>metadata_ciphertext</code></td><td><code>string</code></td><td>Ya</td><td><em>Ciphertext</em> Base64 tepat 3 slot berisi vektor <code>[product_id, quantity, discount_id]</code>.</td></tr>
+        <tr><td><code>balance_fingerprint</code></td><td><code>string</code></td><td>Tidak</td><td>SHA-256 hex dari saldo terakhir yang dibaca klien (mengembalikan HTTP 409 jika sudah berubah).</td></tr>
+      </tbody>
+    </table>
+    <h3>Parameter Keluaran (HTTP 200 JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>transaction_id</code></td><td><code>integer</code></td><td>ID transaksi unik (<em>autoincrement</em>).</td></tr>
+        <tr><td><code>total</code></td><td><code>string</code></td><td><em>Ciphertext</em> Base64 1 slot total tagihan <code>t</code> (level 1).</td></tr>
+        <tr><td><code>balance</code></td><td><code>string</code></td><td><em>Ciphertext</em> Base64 1 slot saldo terbaru setelah dikurangi tagihan (level 1).</td></tr>
+      </tbody>
+    </table>
+    <h3>Contoh Penggunaan</h3>
+    <pre><code>curl -X POST http://127.0.0.1:8000/transact \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": "alice",
+    "product_id": 2,
+    "discount_id": 1,
+    "quantity_ciphertext": "&lt;Base64 ciphertext 1 slot Enc_pk(2)&gt;",
+    "metadata_ciphertext": "&lt;Base64 ciphertext 3 slot Enc_pk([2, 2, 1])&gt;",
+    "balance_fingerprint": "1b8908ca4a938905828f57a766ac4814b48e683f6e8060cd993abc281d0fb9b8"
+  }'</code></pre>
+    <pre><code>// Respons HTTP 200
+{
+  "transaction_id": 2,
+  "total": "&lt;Base64 ciphertext 1 slot total tagihan&gt;",
+  "balance": "&lt;Base64 ciphertext 1 slot saldo terbaru&gt;"
+}</code></pre>
+  </section>
+
+  <section id="transactions">
+    <h2><span class="badge get">GET</span><code>/transactions?user_id=...</code> — Riwayat Transaksi (GetTransact)</h2>
+    <p>Mengambil seluruh daftar riwayat <em>topup</em> dan pembelian milik akun secara terurut berdasarkan <code>id</code>. Pada layanan GUI lokal, operasi ini dibungkus oleh <code>POST /history</code>.</p>
+    <h3>Parameter Masukan (Query String)</h3>
+    <table>
+      <thead><tr><th>Parameter</th><th>Tipe</th><th>Wajib</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>user_id</code></td><td><code>string</code></td><td>Ya</td><td>ID akun aktif. Mengembalikan HTTP 400 jika akun belum diaktifkan.</td></tr>
+      </tbody>
+    </table>
+    <h3>Parameter Keluaran (HTTP 200 JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>transactions</code></td><td><code>array&lt;object&gt;</code></td><td>Daftar rekaman transaksi terurut menaik menurut <code>id</code>.</td></tr>
+        <tr><td><code>transactions[].id</code></td><td><code>integer</code></td><td>ID transaksi terbuka.</td></tr>
+        <tr><td><code>transactions[].metadata</code></td><td><code>string</code> (JSON)</td><td>String JSON terenkode: untuk <em>topup</em> berisi <code>{"kind": "topup", "amount": "&lt;ct&gt;"}</code>; untuk pembelian berisi <code>{"kind": "transaction", "quantity": "&lt;ct&gt;", "metadata": "&lt;ct 3 slot&gt;", "total": "&lt;ct&gt;"}</code>.</td></tr>
+        <tr><td><code>transactions[].balance</code></td><td><code>string</code></td><td><em>Ciphertext</em> Base64 1 slot saldo akun tepat setelah operasi tersebut.</td></tr>
+      </tbody>
+    </table>
+    <h3>Contoh Penggunaan</h3>
+    <pre><code>curl "http://127.0.0.1:8000/transactions?user_id=alice"</code></pre>
+    <pre><code>// Respons HTTP 200
+{
+  "transactions": [
+    {
+      "id": 1,
+      "metadata": "{\"kind\": \"topup\", \"amount\": \"&lt;Base64 ciphertext nominal&gt;\"}",
+      "balance": "&lt;Base64 ciphertext saldo&gt;"
+    },
+    {
+      "id": 2,
+      "metadata": "{\"kind\": \"transaction\", \"quantity\": \"&lt;ct&gt;\", \"metadata\": \"&lt;ct 3 slot&gt;\", \"total\": \"&lt;ct tagihan&gt;\"}",
+      "balance": "&lt;Base64 ciphertext saldo&gt;"
+    }
+  ]
+}</code></pre>
+  </section>
+
+  <section id="catalog">
+    <h2><span class="badge get">GET</span><code>/catalog</code> — Katalog Barang &amp; Diskon</h2>
+    <p>Mengambil pemetaan ID produk ke nama serta harga satuan, dan ID diskon ke aturan persentase (<code>rate</code>) serta potongan tetap (<code>fixed</code>).</p>
+    <h3>Parameter Masukan</h3>
+    <p>Tidak ada.</p>
+    <h3>Parameter Keluaran (HTTP 200 JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>products</code></td><td><code>object&lt;string, object&gt;</code></td><td>Kunci berupa ID numerik sebagai string; tiap nilai memiliki <code>name</code> (<code>string</code>) dan <code>price</code> (<code>integer</code>).</td></tr>
+        <tr><td><code>discounts</code></td><td><code>object&lt;string, object&gt;</code></td><td>Kunci berupa ID numerik sebagai string; tiap nilai memiliki <code>name</code> (<code>string</code>), <code>rate</code> (<code>number</code>, rentang 0–1), dan <code>fixed</code> (<code>integer</code>).</td></tr>
+      </tbody>
+    </table>
+    <h3>Contoh Penggunaan</h3>
+    <pre><code>curl http://127.0.0.1:8000/catalog</code></pre>
+    <pre><code>// Respons HTTP 200
+{
+  "products": {
+    "1": {"name": "Buku catatan", "price": 25000},
+    "2": {"name": "Pulpen", "price": 7500},
+    "3": {"name": "Map dokumen", "price": 12000}
+  },
+  "discounts": {
+    "0": {"name": "Tanpa diskon", "rate": 0, "fixed": 0},
+    "1": {"name": "Diskon 10%", "rate": 0.1, "fixed": 0},
+    "2": {"name": "Potongan Rp5.000", "rate": 0, "fixed": 5000},
+    "3": {"name": "Diskon 15% + potongan Rp2.000", "rate": 0.15, "fixed": 2000}
+  }
+}</code></pre>
+  </section>
+
+  <section id="batch-transact">
+    <h2><span class="badge post">POST</span><code>/batch-transact</code> — Evaluasi Tagihan SIMD Batching <span class="badge bonus">BONUS</span></h2>
+    <p>
+      Mengevaluasi beberapa tagihan independen milik satu akun secara paralel dalam <strong>satu
+      <em>ciphertext</em> vektor CKKS</strong> memanfaatkan slot SIMD (kapasitas maksimum
+      <code>N / 2 = 4096</code> slot untuk <code>N = 8192</code>). Endpoint ini hanya menghitung dan
+      mengembalikan tagihan terenkripsi; saldo dan riwayat transaksi <strong>tidak diubah</strong>.
+    </p>
+    <div class="note">
+      <strong>Aturan Slot, Padding, dan Kapasitas:</strong>
+      <ul>
+        <li><strong>Urutan slot:</strong> slot indeks <code>i</code> (0-based) pada <code>quantity_ciphertext</code> dan <code>total_ciphertext</code> berkorespondensi langsung dengan <code>orders[i]</code>.</li>
+        <li><strong>Tanpa padding:</strong> jumlah slot pada <code>quantity_ciphertext</code> harus <strong>sama persis</strong> dengan <code>len(orders)</code>.</li>
+        <li><strong>Batas kapasitas:</strong> jumlah elemen <code>orders</code> harus antara <code>1</code> hingga <code>4096</code>. Jika kosong (<code>0</code>), melebihi <code>4096</code>, atau jumlah slot tidak cocok, server menolak dengan <strong>HTTP 400 Bad Request</strong> tanpa mengubah data apa pun.</li>
+        <li><strong>Evaluasi per slot:</strong> server mengenkripsi vektor harga, faktor <code>(1 − d_i)</code>, dan potongan <code>k_i</code> memakai <code>pk</code> akun, lalu menjalankan tepat dua perkalian <em>ciphertext–ciphertext</em> diikuti <em>relinearization</em> dan <em>rescaling</em> otomatis serta satu pengurangan vektor.</li>
+      </ul>
+    </div>
+    <h3>Parameter Masukan (JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Wajib</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>user_id</code></td><td><code>string</code></td><td>Ya</td><td>ID akun aktif pemilik kunci dan parameter batch.</td></tr>
+        <tr><td><code>orders</code></td><td><code>array&lt;object&gt;</code></td><td>Ya</td><td>Daftar 1–4096 objek pesanan; tiap elemen memuat <code>product_id</code> (<code>integer</code>) dan <code>discount_id</code> (<code>integer</code>) yang terdaftar di katalog.</td></tr>
+        <tr><td><code>quantity_ciphertext</code></td><td><code>string</code></td><td>Ya</td><td>Satu <em>ciphertext</em> Base64 vektor CKKS berisi tepat <code>len(orders)</code> slot kuantitas <code>[q_0, q_1, ...]</code>.</td></tr>
+      </tbody>
+    </table>
+    <h3>Parameter Keluaran (HTTP 200 JSON Object)</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td><code>count</code></td><td><code>integer</code></td><td>Jumlah tagihan/slot yang dievaluasi (sama dengan <code>len(orders)</code>).</td></tr>
+        <tr><td><code>total_ciphertext</code></td><td><code>string</code></td><td>Satu <em>ciphertext</em> Base64 vektor CKKS berisi tepat <code>count</code> slot total tagihan <code>[t_0, t_1, ...]</code> pada level 1.</td></tr>
+      </tbody>
+    </table>
+    <h3>Contoh Penggunaan</h3>
+    <pre><code>curl -X POST http://127.0.0.1:8000/batch-transact \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": "alice",
+    "orders": [
+      {"product_id": 1, "discount_id": 0},
+      {"product_id": 2, "discount_id": 1}
+    ],
+    "quantity_ciphertext": "&lt;Base64 ciphertext 2 slot Enc_pk([2, 4])&gt;"
+  }'</code></pre>
+    <pre><code>// Respons HTTP 200
+{
+  "count": 2,
+  "total_ciphertext": "&lt;Base64 ciphertext 2 slot Enc_pk([50000, 27000])&gt;"
+}</code></pre>
+  </section>
+
+  <section id="client-sdk">
+    <h2>3. Contoh Penggunaan Klien Python (<code>StoreClient</code>)</h2>
+    <p>Modul klien <code>if4020_fhe_store.client.StoreClient</code> membungkus pembangkitan kunci lokal, enkripsi, pemanggilan HTTP REST API, dan dekripsi hasil:</p>
+    <pre><code>from pathlib import Path
+from if4020_fhe_store.client import StoreClient
+
+client = StoreClient("http://127.0.0.1:8000", Path("./keys"))
+
+# 1. Activate, CheckBalance, Topup, Transact, GetTransact
+client.activate("alice", "balanced")
+client.topup("alice", 100_000)
+trx = client.transact("alice", product_id=2, quantity=2, discount_id=1)
+balance = client.check_balance("alice")
+history = client.history("alice")
+
+# 2. Bonus SIMD batching (2 tagihan dalam 1 ciphertext)
+batch = client.batch_transact(
     "alice",
     [{"product_id": 1, "discount_id": 0}, {"product_id": 2, "discount_id": 1}],
     [2, 4],
 )
-# result["totals"] contains the locally decrypted values.</pre>
+# batch["totals"] berisi daftar {"value": float, "preview": str} sesuai urutan orders</code></pre>
   </section>
+
+  <section id="kakas">
+    <h2>4. Kakas &amp; Hosting Dokumentasi</h2>
+    <p>
+      Dokumentasi API ini ditulis sebagai dokumen <strong>HTML5 dan CSS3 statis</strong> tanpa
+      dependensi <em>build</em> eksternal di <code>docs/api/index.html</code> sehingga ringan,
+      mandiri, dan mudah diverifikasi. Publikasi otomatis dilakukan melalui workflow
+      <strong>GitHub Actions</strong> (<code>.github/workflows/pages.yml</code> menggunakan
+      <code>actions/configure-pages</code>, <code>actions/upload-pages-artifact</code>, dan
+      <code>actions/deploy-pages</code>) ke layanan hosting publik <strong>GitHub Pages</strong>.
+    </p>
+  </section>
+
+  <footer>
+    IF4020 Kriptografi — Tugas 4 (13523075 · 13523128 · 13523154) · TenSEAL 0.3.18 / Microsoft SEAL
+  </footer>
 </body>
 </html>

@@ -241,6 +241,42 @@ class NativeClientTests(unittest.TestCase):
                     result = client.transact("scalar", order["product_id"], quantity, order["discount_id"])
                     self.assertAlmostEqual(result["total"]["value"], reference, delta=0.2)
 
+    def test_batch_transact_rejects_empty_oversized_and_mismatched_slot_batches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            adapter = TenSEALAdapter()
+            service = StoreService(root / "store.db", adapter)
+            with run_http(api_handler(service)) as api:
+                client = StoreClient(api, root / "keys")
+                client.activate("batch-limit", "balanced")
+                bundle = KeyBundle.load(client.export_keys("batch-limit"))
+                original_balance = service.check_balance("batch-limit")
+                sample_ct = adapter.serialize(adapter.encrypt_vector([1.0, 2.0, 3.0], bundle.artifacts.context))
+
+                with self.assertRaisesRegex(ValueError, "1 dan 4096"):
+                    client.batch_transact("batch-limit", [], [])
+                oversized_orders = [{"product_id": 1, "discount_id": 0}] * 4097
+                with self.assertRaisesRegex(ValueError, "1 dan 4096"):
+                    client.batch_transact("batch-limit", oversized_orders, [1.0] * 4097)
+
+                invalid_payloads = [
+                    {"user_id": "batch-limit", "orders": [], "quantity_ciphertext": sample_ct},
+                    {"user_id": "batch-limit", "orders": oversized_orders, "quantity_ciphertext": sample_ct},
+                    {
+                        "user_id": "batch-limit",
+                        "orders": [{"product_id": 1, "discount_id": 0}, {"product_id": 2, "discount_id": 1}],
+                        "quantity_ciphertext": sample_ct,  # 3 slots for 2 orders
+                    },
+                ]
+                for payload in invalid_payloads:
+                    with self.assertRaises(HTTPError) as error:
+                        request(api + "/batch-transact", payload)
+                    with error.exception as response:
+                        self.assertEqual(response.code, 400)
+
+                self.assertEqual(service.check_balance("batch-limit"), original_balance)
+                self.assertEqual(service.get_transactions("batch-limit"), [])
+
     def test_client_rejects_nonpositive_catalog_total(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

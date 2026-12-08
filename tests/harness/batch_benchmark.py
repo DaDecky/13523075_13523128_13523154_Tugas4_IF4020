@@ -1,32 +1,40 @@
-"""Compare CKKS SIMD batch totals with scalar totals.
+"""Compare CKKS SIMD batch totals with scalar totals using the same methodology as benchmark.py.
 
-Usage:
+Usage (from the repository root):
     uv run --locked python tests/harness/batch_benchmark.py
 
-The benchmark uses the same eight orders and quantities for both paths. It records
-five warmups and thirty measured runs for each profile, including cryptographic
-evaluation, end-to-end HTTP/decryption, and serialized result size.
+Both paths process the same eight orders and quantities with 5 warmup runs and
+30 measured runs per profile using time.perf_counter_ns (monotonic):
+  - evaluation_ms: pure server homomorphic evaluation (catalog encrypt + 2 ct*ct
+    multiplications with auto relin/rescale + 1 ct-ct subtraction), excluding
+    client encryption, serialization, HTTP, and SQLite.
+  - end_to_end_ms: real client-to-server HTTP flow against a separate server
+    process (encrypt -> POST /batch-transact vs 8x POST /transact -> decrypt).
+  - sizes: serialized binary and Base64 sizes of request and response ciphertexts.
 """
 from __future__ import annotations
 
 import base64
-import json
+import os
 import sys
+import tempfile
 import time
+from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import tenseal as ts  # noqa: E402
-
-from common import RESULTS, http, median, nearest_rank, server_process  # noqa: E402
+from common import (  # noqa: E402
+    MEASURED_RUNS, RESULTS, WARMUP_RUNS, bill_bound, environment, http, median,
+    server_process, summarize_ms, write_csv, write_json,
+)
+from if4020_fhe_store.catalog import DISCOUNTS, PRODUCTS  # noqa: E402
 from if4020_fhe_store.client import StoreClient  # noqa: E402
 from if4020_fhe_store.config import PROFILES  # noqa: E402
 from if4020_fhe_store.tenseal_backend import TenSEALAdapter  # noqa: E402
 
 OUT = RESULTS / "benchmarking"
-WARMUP_RUNS = 5
-MEASURED_RUNS = 30
 ORDERS = [
     {"product_id": 1, "discount_id": 0},
     {"product_id": 2, "discount_id": 1},
@@ -40,117 +48,239 @@ ORDERS = [
 QUANTITIES = [2, 4, 3, 2.5, 10, 3, 1, 4]
 
 
-def stats(samples: list[int]) -> dict[str, float]:
-    return {
-        "median_ms": median(samples) / 1e6,
-        "p95_ms": nearest_rank(samples, 0.95) / 1e6,
-    }
+def reference_bills() -> list[Decimal]:
+    refs = []
+    for order, qty in zip(ORDERS, QUANTITIES):
+        p = Decimal(str(PRODUCTS[order["product_id"]].price))
+        d = DISCOUNTS[order["discount_id"]]
+        refs.append(p * Decimal(str(qty)) * (1 - Decimal(str(d.rate))) - Decimal(str(d.fixed)))
+    return refs
 
 
-def evaluate_batch(adapter: TenSEALAdapter, key: str, quantities: list[float]) -> str:
-    quantity = adapter.encrypt_vector(quantities, key)
-    prices = adapter.encrypt_vector([25_000, 7_500, 12_000, 25_000, 7_500, 12_000, 25_000, 7_500], key)
-    factors = adapter.encrypt_vector([1, .9, 1, .85, .85, 1, .9, 1], key)
-    fixed = adapter.encrypt_vector([0, 0, 5_000, 2_000, 2_000, 0, 0, 5_000], key)
-    return adapter.serialize(adapter.subtract(adapter.multiply(adapter.multiply(prices, quantity), factors), fixed))
+def eval_batch_server(adapter: TenSEALAdapter, key: str, quantity_ct):
+    prices = adapter.encrypt_vector([PRODUCTS[o["product_id"]].price for o in ORDERS], key)
+    factors = adapter.encrypt_vector([1 - DISCOUNTS[o["discount_id"]].rate for o in ORDERS], key)
+    fixed = adapter.encrypt_vector([DISCOUNTS[o["discount_id"]].fixed for o in ORDERS], key)
+    return adapter.subtract(adapter.multiply(adapter.multiply(prices, quantity_ct), factors), fixed)
 
 
-def evaluate_scalar(adapter: TenSEALAdapter, key: str, quantities: list[float]) -> list[str]:
-    prices = [25_000, 7_500, 12_000, 25_000, 7_500, 12_000, 25_000, 7_500]
-    factors = [1, .9, 1, .85, .85, 1, .9, 1]
-    fixed = [0, 0, 5_000, 2_000, 2_000, 0, 0, 5_000]
-    results = []
-    for price, factor, amount, deduction in zip(prices, factors, quantities, fixed):
-        total = adapter.subtract(
-            adapter.multiply(adapter.multiply(adapter.encrypt(price, key), adapter.encrypt(amount, key)), adapter.encrypt(factor, key)),
-            adapter.encrypt(deduction, key),
-        )
-        results.append(adapter.serialize(total))
-    return results
+def eval_scalar_server(adapter: TenSEALAdapter, key: str, quantity_cts: list):
+    totals = []
+    for order, q_ct in zip(ORDERS, quantity_cts):
+        p = adapter.encrypt(PRODUCTS[order["product_id"]].price, key)
+        f = adapter.encrypt(1 - DISCOUNTS[order["discount_id"]].rate, key)
+        k = adapter.encrypt(DISCOUNTS[order["discount_id"]].fixed, key)
+        totals.append(adapter.subtract(adapter.multiply(adapter.multiply(p, q_ct), f), k))
+    return totals
 
 
-def run_profile(profile: str) -> dict:
+def run_profile(profile: str, workdir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     adapter = TenSEALAdapter()
+    refs = reference_bills()
+    raw_rows: list[dict[str, Any]] = []
+
+    # 1. Pure server evaluation (no client encryption, serialization, HTTP, or DB).
     artifacts, secret = adapter.generate_public_artifacts(PROFILES[profile])
     local = adapter.load_local_context(artifacts, secret)
     key = artifacts.context
-    batch_eval: list[int] = []
-    scalar_eval: list[int] = []
-    batch_e2e: list[int] = []
-    scalar_e2e: list[int] = []
-    batch_sizes: list[int] = []
-    scalar_sizes: list[int] = []
 
-    def batch_once() -> tuple[str, list[float]]:
-        encoded = evaluate_batch(adapter, key, QUANTITIES)
-        values = adapter.decrypt(adapter.deserialize(encoded, key, size=8), local)
-        return encoded, values
+    batch_eval_ns: list[int] = []
+    scalar_eval_ns: list[int] = []
 
-    def scalar_once() -> tuple[list[str], list[float]]:
-        encoded = evaluate_scalar(adapter, key, QUANTITIES)
-        values = [adapter.decrypt(adapter.deserialize(item, key), local)[0] for item in encoded]
-        return encoded, values
-
-    for _ in range(WARMUP_RUNS):
-        batch_once()
-        scalar_once()
-    for _ in range(MEASURED_RUNS):
+    for i in range(WARMUP_RUNS + MEASURED_RUNS):
+        q_batch = adapter.encrypt_vector(QUANTITIES, key)
         started = time.perf_counter_ns()
-        batch_encoded = evaluate_batch(adapter, key, QUANTITIES)
-        batch_eval.append(time.perf_counter_ns() - started)
-        started = time.perf_counter_ns()
-        scalar_encoded = evaluate_scalar(adapter, key, QUANTITIES)
-        scalar_eval.append(time.perf_counter_ns() - started)
-        batch_sizes.append(len(base64.b64decode(batch_encoded)))
-        scalar_sizes.append(sum(len(base64.b64decode(value)) for value in scalar_encoded))
+        batch_ct = eval_batch_server(adapter, key, q_batch)
+        elapsed = time.perf_counter_ns() - started
+        if i >= WARMUP_RUNS:
+            batch_eval_ns.append(elapsed)
+            raw_rows.append({"profile": profile, "metric": "eval.batch", "run": i - WARMUP_RUNS + 1, "ns": elapsed})
 
+        q_scalars = [adapter.encrypt(q, key) for q in QUANTITIES]
         started = time.perf_counter_ns()
-        _, batch_values = batch_once()
-        batch_e2e.append(time.perf_counter_ns() - started)
-        started = time.perf_counter_ns()
-        _, scalar_values = scalar_once()
-        scalar_e2e.append(time.perf_counter_ns() - started)
-        assert len(batch_values) == 8 and len(scalar_values) == 8
-        for batch_value, scalar_value in zip(batch_values, scalar_values):
-            assert abs(batch_value - scalar_value) < 1
+        scalar_cts = eval_scalar_server(adapter, key, q_scalars)
+        elapsed = time.perf_counter_ns() - started
+        if i >= WARMUP_RUNS:
+            scalar_eval_ns.append(elapsed)
+            raw_rows.append({"profile": profile, "metric": "eval.scalar_eight", "run": i - WARMUP_RUNS + 1, "ns": elapsed})
 
-    return {
+        if i == WARMUP_RUNS:
+            b_vals = adapter.decrypt(batch_ct, local)
+            s_vals = [adapter.decrypt(c, local)[0] for c in scalar_cts]
+            for b_v, s_v, ref in zip(b_vals, s_vals, refs):
+                bound = bill_bound(float(ref))
+                assert abs(b_v - float(ref)) <= bound, (b_v, ref)
+                assert abs(s_v - float(ref)) <= bound, (s_v, ref)
+
+    # 2. Real HTTP end-to-end against a separate server process.
+    batch_e2e_ns: list[int] = []
+    scalar_e2e_ns: list[int] = []
+    batch_resp_bin: list[int] = []
+    batch_resp_b64: list[int] = []
+    scalar_resp_bin: list[int] = []
+    scalar_resp_b64: list[int] = []
+    batch_req_bin: list[int] = []
+    batch_req_b64: list[int] = []
+    scalar_req_bin: list[int] = []
+    scalar_req_b64: list[int] = []
+    max_batch_err = 0.0
+    max_scalar_err = 0.0
+
+    with server_process(workdir / f"batch-bench-{profile}.sqlite3") as api:
+        client = StoreClient(api, workdir / f"keys-{profile}")
+        batch_user = f"simd-batch-{profile}"
+        scalar_user = f"simd-scalar-{profile}"
+        client.activate(batch_user, profile)
+        client.activate(scalar_user, profile)
+        client.topup(scalar_user, 50_000_000)
+
+        b_bundle, b_local = client._load_account(batch_user)
+        s_bundle, s_local = client._load_account(scalar_user)
+        b_key = b_bundle.artifacts.context
+        s_key = s_bundle.artifacts.context
+
+        def run_batch_http() -> tuple[str, str, list[float]]:
+            q_enc = adapter.serialize(adapter.encrypt_vector(QUANTITIES, b_key))
+            status, body = http(api + "/batch-transact", "POST", {
+                "user_id": batch_user,
+                "orders": ORDERS,
+                "quantity_ciphertext": q_enc,
+            })
+            assert status == 200, body
+            vals = adapter.decrypt(adapter.deserialize(body["total_ciphertext"], b_key, size=len(ORDERS)), b_local)
+            return q_enc, body["total_ciphertext"], vals
+
+        def run_scalar_http() -> tuple[list[str], list[str], list[float]]:
+            q_encs: list[str] = []
+            t_encs: list[str] = []
+            vals: list[float] = []
+            for order, qty in zip(ORDERS, QUANTITIES):
+                q_enc = adapter.serialize(adapter.encrypt(qty, s_key))
+                m_enc = adapter.serialize(adapter.encrypt_vector([order["product_id"], qty, order["discount_id"]], s_key))
+                status, body = http(api + "/transact", "POST", {
+                    "user_id": scalar_user,
+                    "product_id": order["product_id"],
+                    "discount_id": order["discount_id"],
+                    "quantity_ciphertext": q_enc,
+                    "metadata_ciphertext": m_enc,
+                })
+                assert status == 200, body
+                t_val = adapter.decrypt(adapter.deserialize(body["total"], s_key), s_local)[0]
+                q_encs.append(q_enc)
+                t_encs.append(body["total"])
+                vals.append(t_val)
+            return q_encs, t_encs, vals
+
+        for i in range(WARMUP_RUNS + MEASURED_RUNS):
+            started = time.perf_counter_ns()
+            b_req, b_resp, b_vals = run_batch_http()
+            elapsed = time.perf_counter_ns() - started
+            if i >= WARMUP_RUNS:
+                batch_e2e_ns.append(elapsed)
+                raw_rows.append({"profile": profile, "metric": "e2e.batch", "run": i - WARMUP_RUNS + 1, "ns": elapsed})
+                batch_req_bin.append(len(base64.b64decode(b_req)))
+                batch_req_b64.append(len(b_req))
+                batch_resp_bin.append(len(base64.b64decode(b_resp)))
+                batch_resp_b64.append(len(b_resp))
+
+            started = time.perf_counter_ns()
+            s_reqs, s_resps, s_vals = run_scalar_http()
+            elapsed = time.perf_counter_ns() - started
+            if i >= WARMUP_RUNS:
+                scalar_e2e_ns.append(elapsed)
+                raw_rows.append({"profile": profile, "metric": "e2e.scalar_eight", "run": i - WARMUP_RUNS + 1, "ns": elapsed})
+                scalar_req_bin.append(sum(len(base64.b64decode(x)) for x in s_reqs))
+                scalar_req_b64.append(sum(len(x) for x in s_reqs))
+                scalar_resp_bin.append(sum(len(base64.b64decode(x)) for x in s_resps))
+                scalar_resp_b64.append(sum(len(x) for x in s_resps))
+
+            for b_v, s_v, ref in zip(b_vals, s_vals, refs):
+                bound = bill_bound(float(ref))
+                b_err = abs(b_v - float(ref))
+                s_err = abs(s_v - float(ref))
+                assert b_err <= bound and s_err <= bound, (b_v, s_v, ref, bound)
+                max_batch_err = max(max_batch_err, b_err)
+                max_scalar_err = max(max_scalar_err, s_err)
+
+    eval_batch_s = summarize_ms(batch_eval_ns)
+    eval_scalar_s = summarize_ms(scalar_eval_ns)
+    e2e_batch_s = summarize_ms(batch_e2e_ns)
+    e2e_scalar_s = summarize_ms(scalar_e2e_ns)
+
+    result = {
         "profile": profile,
         "warmup_runs": WARMUP_RUNS,
         "measured_runs": MEASURED_RUNS,
+        "environment": environment(),
         "orders": ORDERS,
         "quantities": QUANTITIES,
-        "evaluation_ms": {"batch": stats(batch_eval), "scalar_eight": stats(scalar_eval)},
-        "local_end_to_end_ms": {"batch": stats(batch_e2e), "scalar_eight": stats(scalar_e2e)},
-        "serialized_binary_bytes": {"batch": int(median(batch_sizes)), "scalar_eight_sum": int(median(scalar_sizes))},
-        "decryption_context": bool(local),
+        "reference_totals": [str(r) for r in refs],
+        "max_abs_error": {"batch": max_batch_err, "scalar_eight": max_scalar_err},
+        "evaluation_ms": {
+            "batch": eval_batch_s,
+            "scalar_eight": eval_scalar_s,
+            "speedup_median": round(eval_scalar_s["median_ms"] / eval_batch_s["median_ms"], 2),
+        },
+        "end_to_end_ms": {
+            "batch": e2e_batch_s,
+            "scalar_eight": e2e_scalar_s,
+            "speedup_median": round(e2e_scalar_s["median_ms"] / e2e_batch_s["median_ms"], 2),
+        },
+        "sizes": {
+            "request_quantity_binary_bytes": {"batch": int(median(batch_req_bin)), "scalar_eight_sum": int(median(scalar_req_bin))},
+            "request_quantity_base64_bytes": {"batch": int(median(batch_req_b64)), "scalar_eight_sum": int(median(scalar_req_b64))},
+            "response_total_binary_bytes": {"batch": int(median(batch_resp_bin)), "scalar_eight_sum": int(median(scalar_resp_bin))},
+            "response_total_base64_bytes": {"batch": int(median(batch_resp_b64)), "scalar_eight_sum": int(median(scalar_resp_b64))},
+        },
     }
+    print(
+        f"[{profile}] eval batch={eval_batch_s['median_ms']:.2f}ms vs scalar8x={eval_scalar_s['median_ms']:.2f}ms "
+        f"({result['evaluation_ms']['speedup_median']}x) | "
+        f"e2e batch={e2e_batch_s['median_ms']:.2f}ms vs scalar8x={e2e_scalar_s['median_ms']:.2f}ms "
+        f"({result['end_to_end_ms']['speedup_median']}x)",
+        flush=True,
+    )
+    return result, raw_rows
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    results = {profile: run_profile(profile) for profile in PROFILES}
-    (OUT / "summary.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    results: dict[str, Any] = {}
+    with tempfile.TemporaryDirectory(prefix="if4020-batch-bench-") as directory:
+        workdir = Path(directory)
+        for profile in PROFILES:
+            result, raw_rows = run_profile(profile, workdir)
+            results[profile] = result
+            write_csv(OUT / f"raw_timings_{profile}.csv", raw_rows)
+    write_json(OUT / "summary.json", results)
+
+    env = results["balanced"]["environment"]
     lines = [
-        "# Hasil benchmark SIMD batching", "",
-        "Lima warmup dan 30 pengukuran memakai delapan pesanan yang sama per profil.", "",
-        "| Profil | Evaluasi batch median/P95 (ms) | Scalar 8x median/P95 (ms) | E2E batch median/P95 (ms) | E2E scalar 8x median/P95 (ms) | Ukuran batch / scalar (B) |",
-        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        "# Hasil benchmark SIMD batching (8 tagihan)", "",
+        f"Lingkungan: {env['cpu']} ({env['logical_cpus']} CPU logis, {env['memory_gib']} GiB), {env['os']}, "
+        f"Python {env['python']}, TenSEAL {env['tenseal']}, 1 thread. "
+        f"Pemanasan {WARMUP_RUNS}x, diukur {MEASURED_RUNS}x, `time.perf_counter_ns` (monotonik), P95 = nearest-rank.", "",
+        "Evaluasi server diukur tanpa enkripsi klien, serialisasi, jaringan, dan basis data. "
+        "End-to-end mencakup enkripsi klien, HTTP ke proses server terpisah (`POST /batch-transact` vs 8× `POST /transact`), dan dekripsi.", "",
+        "| Profil | Evaluasi batch median / P95 (ms) | Evaluasi scalar 8× median / P95 (ms) | E2E HTTP batch median / P95 (ms) | E2E HTTP scalar 8× median / P95 (ms) | Ukuran total biner batch / scalar (B) | Ukuran total Base64 batch / scalar (B) |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for profile, result in results.items():
-        evaluation = result["evaluation_ms"]
-        e2e = result["local_end_to_end_ms"]
-        sizes = result["serialized_binary_bytes"]
+    for profile, data in results.items():
+        ev = data["evaluation_ms"]
+        e2e = data["end_to_end_ms"]
+        sz = data["sizes"]
         lines.append(
-            f"| {profile} | {evaluation['batch']['median_ms']:.3f} / {evaluation['batch']['p95_ms']:.3f} | "
-            f"{evaluation['scalar_eight']['median_ms']:.3f} / {evaluation['scalar_eight']['p95_ms']:.3f} | "
+            f"| {profile} | {ev['batch']['median_ms']:.3f} / {ev['batch']['p95_ms']:.3f} | "
+            f"{ev['scalar_eight']['median_ms']:.3f} / {ev['scalar_eight']['p95_ms']:.3f} | "
             f"{e2e['batch']['median_ms']:.3f} / {e2e['batch']['p95_ms']:.3f} | "
             f"{e2e['scalar_eight']['median_ms']:.3f} / {e2e['scalar_eight']['p95_ms']:.3f} | "
-            f"{sizes['batch']} / {sizes['scalar_eight_sum']} |"
+            f"{sz['response_total_binary_bytes']['batch']:,} / {sz['response_total_binary_bytes']['scalar_eight_sum']:,} | "
+            f"{sz['response_total_base64_bytes']['batch']:,} / {sz['response_total_base64_bytes']['scalar_eight_sum']:,} |"
         )
     (OUT / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"generated -> {OUT}")
 
 
 if __name__ == "__main__":
+    os.environ.setdefault("PYTHONHASHSEED", "0")
     main()

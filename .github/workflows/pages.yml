@@ -26,12 +26,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Stage Pages site
+        run: |
+          mkdir -p _site/api
+          cp -r docs/api/. _site/api/
+          touch _site/.nojekyll
+          cat <<'EOF' > _site/index.html
+          <!doctype html>
+          <html lang="id">
+          <head>
+            <meta charset="utf-8">
+            <meta http-equiv="refresh" content="0; url=./api/">
+            <title>IF4020 FHE Store API</title>
+          </head>
+          <body>
+            <p>Mengalihkan ke <a href="./api/">dokumentasi API IF4020 FHE Store</a>…</p>
+          </body>
+          </html>
+          EOF
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/api
+          path: _site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

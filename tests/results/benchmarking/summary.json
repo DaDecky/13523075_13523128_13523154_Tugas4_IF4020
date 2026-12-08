@@ -3,6 +3,20 @@
     "profile": "balanced",
     "warmup_runs": 5,
     "measured_runs": 30,
+    "environment": {
+      "recorded_at": "2026-12-08T18:39:09+00:00",
+      "os": "Linux-7.2.15-1-omarchy-x86_64-with-glibc2.44",
+      "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+      "logical_cpus": 16,
+      "memory_gib": 38.53,
+      "python": "3.13.15",
+      "python_implementation": "CPython",
+      "tenseal": "0.3.18",
+      "numpy": "2.5.5",
+      "timer": "time.perf_counter_ns (monotonic)",
+      "percentile_method": "nearest-rank, P95 = sorted[ceil(0.95 n) - 1]",
+      "tenseal_threads": 1
+    },
     "orders": [
       {
         "product_id": 1,
@@ -47,36 +61,95 @@
       1,
       4
     ],
+    "reference_totals": [
+      "50000",
+      "27000.0",
+      "31000",
+      "51125.000",
+      "61750.00",
+      "36000",
+      "22500.0",
+      "25000"
+    ],
+    "max_abs_error": {
+      "batch": 0.05148697685217485,
+      "scalar_eight": 0.05147293993650237
+    },
     "evaluation_ms": {
       "batch": {
-        "median_ms": 109.6859,
-        "p95_ms": 128.3281
+        "n": 30,
+        "median_ms": 32.1584965,
+        "p95_ms": 41.821076,
+        "min_ms": 29.185603,
+        "max_ms": 48.081085,
+        "mean_ms": 33.1394263
       },
       "scalar_eight": {
-        "median_ms": 863.03665,
-        "p95_ms": 954.0594
-      }
+        "n": 30,
+        "median_ms": 254.08941099999998,
+        "p95_ms": 278.721353,
+        "min_ms": 241.669822,
+        "max_ms": 358.567273,
+        "mean_ms": 258.6380466666667
+      },
+      "speedup_median": 7.9
     },
-    "local_end_to_end_ms": {
+    "end_to_end_ms": {
       "batch": {
-        "median_ms": 118.10485,
-        "p95_ms": 141.1203
+        "n": 30,
+        "median_ms": 80.6857675,
+        "p95_ms": 95.092076,
+        "min_ms": 70.79222,
+        "max_ms": 108.195266,
+        "mean_ms": 82.38435203333333
       },
       "scalar_eight": {
-        "median_ms": 950.17665,
-        "p95_ms": 1028.617
+        "n": 30,
+        "median_ms": 1036.9834505,
+        "p95_ms": 1175.881228,
+        "min_ms": 945.774246,
+        "max_ms": 1183.792596,
+        "mean_ms": 1042.3467365000001
+      },
+      "speedup_median": 12.85
+    },
+    "sizes": {
+      "request_quantity_binary_bytes": {
+        "batch": 380016,
+        "scalar_eight_sum": 3038704
+      },
+      "request_quantity_base64_bytes": {
+        "batch": 506690,
+        "scalar_eight_sum": 4051616
+      },
+      "response_total_binary_bytes": {
+        "batch": 180266,
+        "scalar_eight_sum": 1442115
+      },
+      "response_total_base64_bytes": {
+        "batch": 240356,
+        "scalar_eight_sum": 1922834
       }
-    },
-    "serialized_binary_bytes": {
-      "batch": 180264,
-      "scalar_eight_sum": 1442220
-    },
-    "decryption_context": true
+    }
   },
   "compact": {
     "profile": "compact",
     "warmup_runs": 5,
     "measured_runs": 30,
+    "environment": {
+      "recorded_at": "2026-12-08T18:39:59+00:00",
+      "os": "Linux-7.2.15-1-omarchy-x86_64-with-glibc2.44",
+      "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+      "logical_cpus": 16,
+      "memory_gib": 38.53,
+      "python": "3.13.15",
+      "python_implementation": "CPython",
+      "tenseal": "0.3.18",
+      "numpy": "2.5.5",
+      "timer": "time.perf_counter_ns (monotonic)",
+      "percentile_method": "nearest-rank, P95 = sorted[ceil(0.95 n) - 1]",
+      "tenseal_threads": 1
+    },
     "orders": [
       {
         "product_id": 1,
@@ -121,30 +194,75 @@
       1,
       4
     ],
+    "reference_totals": [
+      "50000",
+      "27000.0",
+      "31000",
+      "51125.000",
+      "61750.00",
+      "36000",
+      "22500.0",
+      "25000"
+    ],
+    "max_abs_error": {
+      "batch": 0.2436200405281852,
+      "scalar_eight": 0.24417864933639066
+    },
     "evaluation_ms": {
       "batch": {
-        "median_ms": 99.368,
-        "p95_ms": 127.4954
+        "n": 30,
+        "median_ms": 32.002485500000006,
+        "p95_ms": 38.210245,
+        "min_ms": 28.356004,
+        "max_ms": 39.198026,
+        "mean_ms": 31.82551983333333
       },
       "scalar_eight": {
-        "median_ms": 835.19285,
-        "p95_ms": 953.474
-      }
+        "n": 30,
+        "median_ms": 249.5382165,
+        "p95_ms": 267.6924,
+        "min_ms": 238.422337,
+        "max_ms": 276.824782,
+        "mean_ms": 251.89825283333332
+      },
+      "speedup_median": 7.8
     },
-    "local_end_to_end_ms": {
+    "end_to_end_ms": {
       "batch": {
-        "median_ms": 105.6964,
-        "p95_ms": 142.7431
+        "n": 30,
+        "median_ms": 72.41949249999999,
+        "p95_ms": 81.938876,
+        "min_ms": 67.540001,
+        "max_ms": 104.862359,
+        "mean_ms": 73.84157926666667
       },
       "scalar_eight": {
-        "median_ms": 883.77895,
-        "p95_ms": 1014.1374
+        "n": 30,
+        "median_ms": 922.155679,
+        "p95_ms": 1017.494302,
+        "min_ms": 889.025121,
+        "max_ms": 1028.464369,
+        "mean_ms": 936.3719488
+      },
+      "speedup_median": 12.73
+    },
+    "sizes": {
+      "request_quantity_binary_bytes": {
+        "batch": 374834,
+        "scalar_eight_sum": 2998421
+      },
+      "request_quantity_base64_bytes": {
+        "batch": 499780,
+        "scalar_eight_sum": 3997908
+      },
+      "response_total_binary_bytes": {
+        "batch": 180273,
+        "scalar_eight_sum": 1442016
+      },
+      "response_total_base64_bytes": {
+        "batch": 240366,
+        "scalar_eight_sum": 1922696
       }
-    },
-    "serialized_binary_bytes": {
-      "batch": 180255,
-      "scalar_eight_sum": 1442090
-    },
-    "decryption_context": true
+    }
   }
 }

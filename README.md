@@ -2,6 +2,14 @@
 
 Toko daring dengan antarmuka web lokal dan server REST terpisah. Klien menangani kunci, enkripsi, dan dekripsi. Server menyimpan saldo dan transaksi terenkripsi di SQLite serta menghitung tagihan pada ciphertext CKKS.
 
+## Teknologi dan dependensi
+
+- **Bahasa & runtime:** Python 3.13 (manajemen paket dengan `uv` dan dependensi terkunci di `uv.lock`)
+- **Pustaka CKKS:** `tenseal==0.3.18` (Microsoft SEAL dengan optimasi NTT dan pemeriksaan keamanan 128-bit bawaan) serta dependensi transitif `numpy==2.5.5`
+- **Server REST & klien lokal:** `http.server.ThreadingHTTPServer` dari pustaka standar Python
+- **Penyimpanan persisten:** SQLite (`sqlite3`)
+- **GUI web & dokumentasi API:** HTML5, CSS3, dan JavaScript statis tanpa framework eksternal
+
 ## Menjalankan secara lokal
 
 Gunakan Python 3.13 dan uv. Dari root repositori, jalankan masing-masing perintah di terminal berbeda.
@@ -49,9 +57,11 @@ Riwayat menyertakan `metadata` sebagai string JSON. Entri topup memuat ciphertex
 
 ### Bonus SIMD batching dan dokumentasi API
 
-Endpoint bonus `POST /batch-transact` mengevaluasi 1–4096 tagihan dalam satu ciphertext CKKS vektor. `orders` berisi pasangan `product_id` dan `discount_id` terbuka; kuantitas dikirim sebagai satu `quantity_ciphertext` dengan jumlah slot yang sama. Harga, faktor diskon, dan potongan tetap dienkripsi server sebagai vektor, lalu dua perkalian ciphertext dilakukan per slot. Endpoint hanya mengembalikan ciphertext total dan tidak mengubah saldo atau riwayat.
+Endpoint bonus `POST /batch-transact` mengevaluasi 1–4096 tagihan dalam satu ciphertext CKKS vektor (kapasitas maksimum `N / 2 = 4096` slot untuk `N = 8192`). `orders` berisi pasangan `product_id` dan `discount_id` terbuka; kuantitas dikirim sebagai satu `quantity_ciphertext` dengan jumlah slot yang sama. Urutan slot bersifat 0-based: slot ke-`i` pada `quantity_ciphertext` dan `total_ciphertext` berkorespondensi langsung dengan `orders[i]`. Padding tidak digunakan: jumlah slot harus sama persis dengan `len(orders)`. Permintaan dengan `orders` kosong (`0`), melebihi kapasitas (`> 4096`), atau jumlah slot tidak cocok ditolak dengan HTTP `400 Bad Request` tanpa mengubah data akun. Harga, faktor diskon, dan potongan tetap dienkripsi server sebagai vektor, lalu dua perkalian ciphertext–ciphertext diikuti relinearization dan rescaling otomatis dilakukan per slot. Endpoint hanya mengembalikan ciphertext total dan tidak mengubah saldo atau riwayat.
 
-Klien menyediakan `StoreClient.batch_transact(user_id, orders, quantities)` dan mengembalikan total terdekripsi per slot. Padding tidak digunakan: jumlah slot harus sama dengan jumlah pesanan. Pengujian 2 dan 8 tagihan ada di `tests/test_native_client.py`. Dokumentasi API statis ada di [`docs/api/index.html`](docs/api/index.html); halaman tersebut dapat di-host sebagai GitHub Pages dari folder `docs/`.
+Klien menyediakan `StoreClient.batch_transact(user_id, orders, quantities)` dan mengembalikan total terdekripsi per slot. Pengujian 2 dan 8 tagihan serta pengujian batas kapasitas ada di `tests/test_native_client.py`.
+
+Dokumentasi REST API (lengkap dengan deskripsi, tipe parameter input/output, dan contoh penggunaan) tersedia secara publik di [GitHub Pages](https://dadecky.github.io/13523075_13523128_13523154_Tugas4_IF4020/api/) dan sumbernya berada di [`docs/api/index.html`](docs/api/index.html). Dokumentasi dibuat sebagai halaman HTML5/CSS3 statis tanpa dependensi build eksternal, lalu dipublikasikan otomatis melalui GitHub Actions (`.github/workflows/pages.yml`) ke GitHub Pages.
 
 Klien mengirim `balance_fingerprint` pada topup dan pembelian untuk memastikan server memakai saldo yang sama dengan yang diperiksa klien. Nilainya adalah SHA-256 dari string Base64 saldo yang diperoleh lewat `GET /balance`. Field ini opsional untuk pemanggil API langsung. Jika fingerprint berbeda, server mengembalikan HTTP 409 tanpa mengubah saldo atau riwayat. Pemeriksaan nominal berlangsung di klien karena server hanya menerima nilai terenkripsi.
 
@@ -87,6 +97,8 @@ uv run --locked python tests/harness/batch_benchmark.py # SIMD batch vs scalar 8
 | `tests/results/benchmark/raw_timings_<profil>.csv` | Seluruh sampel waktu (ns) |
 | `tests/results/benchmark/sizes_<profil>.csv` | Ukuran parameter, kunci, dan ciphertext dalam biner dan Base64 |
 | `tests/results/benchmark/summary.md` | Median, P95, dan ukuran artefak untuk kedua profil |
+| `tests/results/benchmarking/raw_timings_<profil>.csv` | Seluruh sampel waktu (ns) perbandingan SIMD batch 8 slot vs scalar 8× |
+| `tests/results/benchmarking/summary.json`, `summary.md` | Perbandingan waktu evaluasi server, end-to-end HTTP, dan ukuran biner/Base64 SIMD batch vs scalar 8× |
 
 Toleransi galat ditetapkan sebelum pengujian: nilai segar dan `Enc(0)` paling jauh 0,001 dari acuan, lalu setiap topup atau pembelian menambah batas sebesar 10⁻⁵ × nominalnya. Kuantitas pada metadata harus berada dalam 0,001, dan ID dibulatkan jika selisihnya paling banyak 0,01. Galat relatif tidak dihitung saat acuan bernilai nol. Accuracy suite terbaru mencatat 9/10 rangkaian lulus; `compact/S5 saldo negatif` tetap gagal terhadap toleransi karena bias rescale setelah potongan tetap.
 
